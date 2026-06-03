@@ -13,13 +13,13 @@ public class ConfiguracionParser
 
         XmlDocument doc = new XmlDocument();
 
-        // Seguridad OWASP: desactiva resolución de entidades externas XXE.
+        
         doc.XmlResolver = null;
 
-        // Carga el XML completo en memoria.
+        
         doc.LoadXml(contenidoXml);
 
-        // Consultas XPath solicitadas en la Issue.
+        
         XmlNodeList? satelitesEcuatoriales =
             doc.SelectNodes("//constelaciones_ecuatoriales/satelite");
 
