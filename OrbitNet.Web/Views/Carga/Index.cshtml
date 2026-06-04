@@ -1,0 +1,86 @@
+@model OrbitNet.Web.Models.CargaXmlViewModel
+
+@{
+    ViewData["Title"] = "Carga XML";
+}
+
+<div class = "container mt-5">
+    <h1 class = "mb-4">Carga Masiva de Configuracion Satelital</h1>
+
+    <div class = "row">
+        <div class = "col-md-12">
+            <form asp-action = "ProcesarXml" method = "post">
+                <div class = "mb-3">
+                    <label for = "XmlData" class = "form-label">Ingrese el XML de Configuración Satelital:</label>
+                    <textarea 
+                    class = "form-control" 
+                    id = "XmlData" 
+                    name = "XmlData" 
+                    rows = "15"
+                    placeholder="<?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?>&#10;<orbitnet>...</orbitnet>"
+                    requiered>@Model.XmlData</textarea>
+                    <div class = "form-text">
+                        El XML debe contener: constelaciones_ecuatoriales, orbitas_polares y antenas_terrestres.
+                    </div>
+                </div>
+
+                <button type = "submit" class = "btn btn-primary">
+                    <i class = "bi bi-upload"></i> Cargar Configuración
+                </button>
+            </form>       
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeResultado))
+    {
+        <div class = "row mt-4">
+            <div class = "col-md-12">
+                <div class = "alert @(Model.EsExito ? "alert-success" : "alert-danger")" role = "alert">
+                    <h4 class = "alert-heading">
+                        @(Model.EsExito ? "¡Carga Exitosa!" : "Error en la Carga")
+                    </h4>
+                    <hr>
+                    <pre class="mb-0" style="white-space: pre-wrap; word-wrap: break-word;">@Model.MensajeResultado</pre>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class = "row mt-4">
+        <div class = "col-md-12">
+            <div class = "card">
+                <div class = "card-header">
+                    <h5>Ejemplo de XML Valido</h5>
+                </div>
+                <div class = "card-body">
+                    <pre class="bg-light p-3" style="max-height: 300px; overflow-y: auto;">
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;orbitnet&gt;
+  &lt;constelaciones_ecuatoriales&gt;
+    &lt;satelite id="SAT-ECU-0001"&gt;
+      &lt;nombre&gt;Starlink-Norte-A&lt;/nombre&gt;
+      &lt;enlace_ip&gt;127.0.0.1&lt;/enlace_ip&gt;
+    &lt;/satelite&gt;
+  &lt;/constelaciones_ecuatoriales&gt;
+  &lt;orbitas_polares&gt;
+    &lt;polar id="POLAR-NORTE-S"&gt;
+      &lt;satelite id="SAT-POL-1001"&gt;
+        &lt;nombre&gt;Polar-Norte-1&lt;/nombre&gt;
+        &lt;frecuencia&gt;450.15&lt;/frecuencia&gt;
+      &lt;/satelite&gt;
+    &lt;/polar&gt;
+  &lt;/orbitas_polares&gt;
+  &lt;antenas_terrestres&gt;
+    &lt;antena id="ANT-GTM-401"&gt;
+      &lt;nombre&gt;Estación Central USAC&lt;/nombre&gt;
+      &lt;coordenadas&gt;14.5891,-90.5514&lt;/coordenadas&gt;
+      &lt;ip_nodo&gt;10.0.0.50&lt;/ip_nodo&gt;
+    &lt;/antena&gt;
+  &lt;antenas_terrestres&gt;
+&lt;/orbitnet&gt;
+                    </pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
