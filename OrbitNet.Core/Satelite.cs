@@ -1,6 +1,6 @@
 namespace OrbitNet.Core
 {
-    public class Satellite
+    public class Satelite
     {
         public string Id { get; set; }
 
@@ -10,7 +10,7 @@ namespace OrbitNet.Core
 
         public double Frecuencia { get; set; }
 
-        public Satellite()
+        public Satelite()
         {
             Id = "";
             Nombre = "";
