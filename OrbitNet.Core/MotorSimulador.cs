@@ -9,6 +9,7 @@ namespace OrbitNet.Core
         public Satelite[] SatelitesEcuatorialesCargados { get; private set; }
         public Satelite[] SatelitesPolaresCargados { get; private set; }
         public Antena[] AntenasCargadas { get; private set; }
+        // Guarda el último error de validación para que la API pueda responder con detalle.
         public string UltimoCodigoError { get; private set; }
         public string UltimoDetalleError { get; private set; }
 
@@ -60,7 +61,7 @@ namespace OrbitNet.Core
             XmlNodeList? satelitesPolares = listasNodos[1];
             XmlNodeList? antenas = listasNodos[2];
 
-            // Validación atómica
+            // Si cualquiera de las validaciones falla, se rechaza toda la carga.
             if (!ValidarSatelitesEcuatoriales(satelitesEcuatoriales) || 
                 !ValidarSatelitesPolares(satelitesPolares) || 
                 !ValidarAntenas(antenas))

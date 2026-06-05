@@ -28,6 +28,7 @@ public class SpaceController : ControllerBase
             });
         }
 
+        // El controlador delega la validación y carga atómica al motor del core.
         var motorSimulador = new MotorSimulador();
         var exito = motorSimulador.EjecutarCargaMasiva(request.XmlData);
 
@@ -40,6 +41,7 @@ public class SpaceController : ControllerBase
             });
         }
 
+        // Si la carga falla, se expone el motivo reportado por el motor.
         _logger.LogWarning(
             "La carga masiva fue rechazada. Codigo: {Codigo}. Detalle: {Detalle}",
             motorSimulador.UltimoCodigoError,
