@@ -9,12 +9,16 @@ namespace OrbitNet.Core
         public Satelite[] SatelitesEcuatorialesCargados { get; private set; }
         public Satelite[] SatelitesPolaresCargados { get; private set; }
         public Antena[] AntenasCargadas { get; private set; }
+        public string UltimoCodigoError { get; private set; }
+        public string UltimoDetalleError { get; private set; }
 
         public MotorSimulador()
         {
             SatelitesEcuatorialesCargados = new Satelite[0];
             SatelitesPolaresCargados = new Satelite[0];
             AntenasCargadas = new Antena[0];
+            UltimoCodigoError = string.Empty;
+            UltimoDetalleError = string.Empty;
         }
 
         //Metodo principal de orquestacion
@@ -22,14 +26,33 @@ namespace OrbitNet.Core
         {
             if (string.IsNullOrWhiteSpace(xmlData))
             {
+                EstablecerError("EMPTY_XML", "El contenido XML no puede estar vacío.");
                 return false;
             }
 
+            LimpiarError();
+
             ConfiguracionParser parser = new ConfiguracionParser();
-            XmlNodeList?[] listasNodos = parser.ExtraerNodos(xmlData);
+            XmlNodeList?[] listasNodos;
+
+            try
+            {
+                listasNodos = parser.ExtraerNodos(xmlData);
+            }
+            catch (XmlException ex)
+            {
+                EstablecerError("INVALID_XML", $"XML mal formado: {ex.Message}");
+                return false;
+            }
+            catch (ArgumentException ex)
+            {
+                EstablecerError("EMPTY_XML", ex.Message);
+                return false;
+            }
 
             if (listasNodos.Length < 3)
             {
+                EstablecerError("INVALID_STRUCTURE", "La configuración XML no contiene las secciones requeridas.");
                 return false;
             }
 
@@ -51,6 +74,18 @@ namespace OrbitNet.Core
             AntenasCargadas = InstanciarAntenas(antenas);
 
             return true;
+        }
+
+        private void EstablecerError(string codigo, string detalle)
+        {
+            UltimoCodigoError = codigo;
+            UltimoDetalleError = detalle;
+        }
+
+        private void LimpiarError()
+        {
+            UltimoCodigoError = string.Empty;
+            UltimoDetalleError = string.Empty;
         }
 
         //Metodos de instanciacion
@@ -124,9 +159,23 @@ namespace OrbitNet.Core
                 string nombre = nodo.SelectSingleNode("nombre")?.InnerText ?? "";
                 string ip = nodo.SelectSingleNode("enlace_ip")?.InnerText ?? "";
 
-                if (!RegexValidator.ValidarIdSatelite(id)) return false;
-                if (string.IsNullOrWhiteSpace(nombre)) return false;
-                if (!RegexValidator.ValidarIPv4(ip)) return false;
+                if (!RegexValidator.ValidarIdSatelite(id))
+                {
+                    EstablecerError("INVALID_SATELLITE_ID", $"ID de satélite ecuatorial inválido: '{id}'.");
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(nombre))
+                {
+                    EstablecerError("INVALID_SATELLITE_NAME", $"El satélite ecuatorial '{id}' no tiene nombre.");
+                    return false;
+                }
+
+                if (!RegexValidator.ValidarIPv4(ip))
+                {
+                    EstablecerError("INVALID_IPV4", $"La IP del satélite ecuatorial '{id}' es inválida: '{ip}'.");
+                    return false;
+                }
             }
 
             return true;
@@ -144,11 +193,24 @@ namespace OrbitNet.Core
                 string nombre = nodo.SelectSingleNode("nombre")?.InnerText ?? "";
                 string frecuenciaTexto = nodo.SelectSingleNode("frecuencia")?.InnerText ?? "";
 
-                if (!RegexValidator.ValidarIdSatelite(id)) return false;
-                if (string.IsNullOrWhiteSpace(nombre)) return false;
+                if (!RegexValidator.ValidarIdSatelite(id))
+                {
+                    EstablecerError("INVALID_SATELLITE_ID", $"ID de satélite polar inválido: '{id}'.");
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(nombre))
+                {
+                    EstablecerError("INVALID_SATELLITE_NAME", $"El satélite polar '{id}' no tiene nombre.");
+                    return false;
+                }
 
                 double frecuencia;
-                if (!double.TryParse(frecuenciaTexto, out frecuencia)) return false;
+                if (!double.TryParse(frecuenciaTexto, out frecuencia))
+                {
+                    EstablecerError("INVALID_FREQUENCY", $"La frecuencia del satélite polar '{id}' es inválida: '{frecuenciaTexto}'.");
+                    return false;
+                }
             }
 
             return true;
@@ -167,10 +229,29 @@ namespace OrbitNet.Core
                 string coordenadas = nodo.SelectSingleNode("coordenadas")?.InnerText ?? "";
                 string ipNodo = nodo.SelectSingleNode("ip_nodo")?.InnerText ?? "";
 
-                if (string.IsNullOrWhiteSpace(id)) return false;
-                if (string.IsNullOrWhiteSpace(nombre)) return false;
-                if (!RegexValidator.ValidarCoordenadas(coordenadas)) return false;
-                if (!RegexValidator.ValidarIPv4(ipNodo)) return false;
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    EstablecerError("INVALID_ANTENNA_ID", "Se encontró una antena sin identificador.");
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(nombre))
+                {
+                    EstablecerError("INVALID_ANTENNA_NAME", $"La antena '{id}' no tiene nombre.");
+                    return false;
+                }
+
+                if (!RegexValidator.ValidarCoordenadas(coordenadas))
+                {
+                    EstablecerError("INVALID_COORDINATES", $"Las coordenadas de la antena '{id}' son inválidas: '{coordenadas}'.");
+                    return false;
+                }
+
+                if (!RegexValidator.ValidarIPv4(ipNodo))
+                {
+                    EstablecerError("INVALID_IPV4", $"La IP de la antena '{id}' es inválida: '{ipNodo}'.");
+                    return false;
+                }
             }
 
             return true;
