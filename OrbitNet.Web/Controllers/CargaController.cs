@@ -37,19 +37,20 @@ namespace OrbitNet.Web.Controllers
 
                 if (exito)
                 {
-                    model.MensajeResultado = "{\"status\":\"Success\",\"message\":\"Configuración cargada exitosamente en RAM.\",\"timestamp\":\"" + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") + "\"}";
+                    model.MensajeResultado = "La configuración satelital fue cargada exitosamente en memoria.";
+
                     model.EsExito = true;
                 }
                 else
                 {
-                    model.MensajeResultado = "{\"status\":\"Error\",\"error_code\":\"VALIDATION_FAILED\",\"details\":\"El XML contiene datos inválidos. Se canceló la carga completa.\"}";
+                    model.MensajeResultado ="El XML contiene datos inválidos. La carga fue cancelada.";
                     model.EsExito = false;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al procesar configuración XML");
-                model.MensajeResultado = $"{{\"status\":\"Error\",\"error_code\":\"INTERNAL_ERROR\",\"details\":\"{ex.Message}\"}}";
+                model.MensajeResultado = "Ocurrió un error interno durante el procesamiento del XML.";
                 model.EsExito = false;
             }
 

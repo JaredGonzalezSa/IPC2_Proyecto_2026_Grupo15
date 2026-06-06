@@ -5,8 +5,10 @@
 }
 
 <div class = "container mt-5">
-    <h1 class = "mb-4">Carga Masiva de Configuracion Satelital</h1>
-
+    <h1 class="mb-3 text-primary">OrbitNet - Carga Masiva XML</h1>
+    <p class="text-muted">
+    Pegue el XML de configuración satelital para validar e ingresar los datos al sistema.
+    </p>
     <div class = "row">
         <div class = "col-md-12">
             <form asp-action = "ProcesarXml" method = "post">
@@ -18,7 +20,7 @@
                     name = "XmlData" 
                     rows = "15"
                     placeholder="<?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?>&#10;<orbitnet>...</orbitnet>"
-                    requiered>@Model.XmlData</textarea>
+                    required>@Model.XmlData</textarea>
                     <div class = "form-text">
                         El XML debe contener: constelaciones_ecuatoriales, orbitas_polares y antenas_terrestres.
                     </div>
@@ -50,7 +52,7 @@
         <div class = "col-md-12">
             <div class = "card">
                 <div class = "card-header">
-                    <h5>Ejemplo de XML Valido</h5>
+                    <h5>Ejemplo de XML Valido para prueba</h5>
                 </div>
                 <div class = "card-body">
                     <pre class="bg-light p-3" style="max-height: 300px; overflow-y: auto;">
@@ -76,7 +78,7 @@
       &lt;coordenadas&gt;14.5891,-90.5514&lt;/coordenadas&gt;
       &lt;ip_nodo&gt;10.0.0.50&lt;/ip_nodo&gt;
     &lt;/antena&gt;
-  &lt;antenas_terrestres&gt;
+  &lt;/antenas_terrestres&gt;
 &lt;/orbitnet&gt;
                     </pre>
                 </div>
