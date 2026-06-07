@@ -1,12 +1,12 @@
-using Microsoft.AspNetCore.localization;
-using Micorsoft.Extensions.Options;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Options;
 using OrbitNet.Core;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews(); 
+builder.Services.AddControllersWithViews() 
 // MVC controllers con soporte para localizacion
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
