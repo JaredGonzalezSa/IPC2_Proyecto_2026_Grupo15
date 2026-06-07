@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  
+  <!-- Navigation -->
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="MassUpload" xml:space="preserve">
+    <value>Mass Upload</value>
+  </data>
+  <data name="Simulation" xml:space="preserve">
+    <value>Simulation</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  
+  <!-- Layout -->
+  <data name="OrbitNetTitle" xml:space="preserve">
+    <value>🛰️ OrbitNet-NetCore</value>
+  </data>
+  <data name="SelectLanguage" xml:space="preserve">
+    <value>🌐 Language</value>
+  </data>
+  <data name="Spanish" xml:space="preserve">
+    <value>🇪 Spanish</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>🇬🇧 English</value>
+  </data>
+  
+  <!-- Home -->
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="WelcomeMessage" xml:space="preserve">
+    <value>Satellite Connection Monitoring and Simulation System</value>
+  </data>
+  
+  <!-- Error -->
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorHeading" xml:space="preserve">
+    <value>Error.</value>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="TechnicalDetails" xml:space="preserve">
+    <value>Technical Details</value>
+  </data>
+  <data name="RequestIdLabel" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="RequestIdHelp" xml:space="preserve">
+    <value>This ID can be used for diagnostic purposes with the support team.</value>
+  </data>
+  <data name="BackToHome" xml:space="preserve">
+    <value>🏠 Back to Home</value>
+  </data>
+  <data name="TryUploadAgain" xml:space="preserve">
+    <value>📤 Try Upload Again</value>
+  </data>
+  
+  <!-- Privacy -->
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="PrivacyMessage" xml:space="preserve">
+    <value>Use this page to detail your site's privacy policy.</value>
+  </data>
+  
+  <!-- Mass Upload -->
+  <data name="UploadTitle" xml:space="preserve">
+    <value>Mass Configuration Upload</value>
+  </data>
+  <data name="UploadDescription" xml:space="preserve">
+    <value>Upload the satellite constellation configuration XML file</value>
+  </data>
+  <data name="XmlDataLabel" xml:space="preserve">
+    <value>XML Content</value>
+  </data>
+  <data name="XmlDataPlaceholder" xml:space="preserve">
+    <value>Paste the XML file content here...</value>
+  </data>
+  <data name="UploadButton" xml:space="preserve">
+    <value>📥 Upload Configuration</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+</root>
