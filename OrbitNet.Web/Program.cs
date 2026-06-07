@@ -2,6 +2,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+// El motor se registra como singleton para mantener su estado entre requests
+builder.Services.AddSingleton<MotorSimulador>();  
 
 var app = builder.Build();
 
