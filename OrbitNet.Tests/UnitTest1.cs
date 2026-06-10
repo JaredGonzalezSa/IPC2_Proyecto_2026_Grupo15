@@ -5,6 +5,37 @@ namespace OrbitNet.Tests;
 public class UnitTest1
 {
     [Fact]
+    public void ListaCabeceras_InsertarOrdenado_MantieneOrdenAscendenteSinDuplicados()
+    {
+        ListaCabeceras lista = new ListaCabeceras();
+
+        lista.InsertarOrdenado(14.5);
+        lista.InsertarOrdenado(-90.1);
+        lista.InsertarOrdenado(10.0);
+        Cabecera cabeceraDuplicada = lista.InsertarOrdenado(14.5);
+
+        Assert.NotNull(lista.Primero);
+        Assert.Equal(-90.1, lista.Primero.Valor);
+        Assert.NotNull(lista.Primero.Siguiente);
+        Assert.Equal(10.0, lista.Primero.Siguiente.Valor);
+        Assert.NotNull(lista.Primero.Siguiente.Siguiente);
+        Assert.Equal(14.5, lista.Primero.Siguiente.Siguiente.Valor);
+        Assert.Null(lista.Primero.Siguiente.Siguiente.Siguiente);
+        Assert.Same(cabeceraDuplicada, lista.Primero.Siguiente.Siguiente);
+    }
+
+    [Fact]
+    public void MatrizDispersa_AlInstanciarse_CreaListasDeFilasYColumnas()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        Assert.NotNull(matriz.Filas);
+        Assert.NotNull(matriz.Columnas);
+        Assert.Null(matriz.Filas.Primero);
+        Assert.Null(matriz.Columnas.Primero);
+    }
+
+    [Fact]
     public void EjecutarCargaMasiva_ConXmlValido_RetornaTrue()
     {
         string xmlValido = """
