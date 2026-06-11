@@ -39,6 +39,7 @@ public class ListaCabeceras
             return actual.Siguiente;
         }
 
+        // Inserta entre dos nodos o al final, conservando el orden ascendente.
         nuevaCabecera.Siguiente = actual.Siguiente;
         nuevaCabecera.Anterior = actual;
 
