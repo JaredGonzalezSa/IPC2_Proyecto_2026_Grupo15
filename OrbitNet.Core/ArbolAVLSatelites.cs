@@ -19,6 +19,65 @@ public class ArbolAVLSatelites
         Raiz = InsertarRecursivo(Raiz, nuevoSatelite);
     }
 
+    //retorna 0 si el nodo no existe; si existe, retorna su altura almacenada
+    private int ObtenerAltura(NodoAVL? nodo)
+    {
+        if (nodo == null)
+        {
+            return 0; // Altura de un nodo nulo es 0
+        }
+
+        return nodo.Altura; // Retorna la altura almacenada en el nodo
+    }
+
+    //Factor = altura derecha - altura izquierda
+    private int ObtenerFactorEquilibrio(NodoAVL? nodo)
+    {
+        if (nodo == null)
+        {
+            return 0; // Un nodo nulo está equilibrado
+        }
+
+        return ObtenerAltura(nodo.Derecho) - ObtenerAltura(nodo.Izquierdo);
+    }
+
+    //Actualiza altura y factor del nodo recibido
+    private void ActualizarDatosBalanceo(NodoAVL nodo)
+    {
+        nodo.Altura = 1 + Math.Max(ObtenerAltura(nodo.Izquierdo), ObtenerAltura(nodo.Derecho));
+        nodo.FactorEquilibrio = ObtenerFactorEquilibrio(nodo);
+    }
+
+    // Caso Izquierda-Izquierda
+    private NodoAVL RotacionDerecha(NodoAVL nodoDesbalanceado)
+    {
+        NodoAVL nuevaRaiz = nodoDesbalanceado.Izquierdo!;
+        NodoAVL? subArbolTemporal = nuevaRaiz.Derecho;
+
+        nuevaRaiz.Derecho = nodoDesbalanceado;
+        nodoDesbalanceado.Izquierdo = subArbolTemporal;
+
+        ActualizarDatosBalanceo(nodoDesbalanceado);
+        ActualizarDatosBalanceo(nuevaRaiz);
+
+        return nuevaRaiz; // Nueva raíz después de la rotación
+    }
+
+    // Caso Derecha-Derecha
+    private NodoAVL RotacionIzquierda(NodoAVL nodoDesbalanceado)
+    {
+        NodoAVL nuevaRaiz = nodoDesbalanceado.Derecho!;
+        NodoAVL? subArbolTemporal = nuevaRaiz.Izquierdo;
+
+        nuevaRaiz.Izquierdo = nodoDesbalanceado;
+        nodoDesbalanceado.Derecho = subArbolTemporal;
+
+        ActualizarDatosBalanceo(nodoDesbalanceado);
+        ActualizarDatosBalanceo(nuevaRaiz);
+
+        return nuevaRaiz; // Nueva raíz después de la rotación
+    }
+
     // Método privado recursivo
     private NodoAVL InsertarRecursivo(NodoAVL? nodoActual, Satelite nuevoSatelite)
     {
@@ -30,7 +89,11 @@ public class ArbolAVLSatelites
 
         //Criterio de Ordenamiento (Lexicográfico por ID)
         // string.Compare retorna un número negativo si va antes, y positivo si va después.
-        int comparacion = string.Compare(nuevoSatelite.Id, nodoActual.Datos.Id, StringComparison.OrdinalIgnoreCase);
+        int comparacion = string.Compare(
+            nuevoSatelite.Id, 
+            nodoActual.Datos.Id, 
+            StringComparison.OrdinalIgnoreCase
+        );
 
         if (comparacion < 0)
         {
@@ -48,6 +111,31 @@ public class ArbolAVLSatelites
             // En nuestra arquitectura, el XML ya fue validado y limpiado de duplicados
             // por el MotorSimulador en la Fase 1, pero se bloquea por seguridad.
             return nodoActual; 
+        }
+
+        ActualizarDatosBalanceo(nodoActual);
+
+        // Caso RR: pesado a la derecha y el nuevo ID entró a la derecha del hijo derecho
+        if (nodoActual.FactorEquilibrio > 1 &&
+            string.Compare(nuevoSatelite.Id, nodoActual.Derecho!.Datos.Id, StringComparison.OrdinalIgnoreCase) > 0)
+        {
+            return RotacionIzquierda(nodoActual);
+        }
+
+        // Caso LR: pesado a la izquierda, pero el nuevo ID entró a la derecha del hijo izquierdo
+        if (nodoActual.FactorEquilibrio < -1 &&
+            string.Compare(nuevoSatelite.Id, nodoActual.Izquierdo!.Datos.Id, StringComparison.OrdinalIgnoreCase) > 0)
+        {
+            nodoActual.Izquierdo = RotacionIzquierda(nodoActual.Izquierdo!);
+            return RotacionDerecha(nodoActual);
+        }
+
+        // Caso RL: pesado a la derecha, pero el nuevo ID entró a la izquierda del hijo derecho
+        if (nodoActual.FactorEquilibrio > 1 &&
+            string.Compare(nuevoSatelite.Id, nodoActual.Derecho!.Datos.Id, StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            nodoActual.Derecho = RotacionDerecha(nodoActual.Derecho!);
+            return RotacionIzquierda(nodoActual);
         }
 
         // 3. Retornamos el nodo intacto. 
