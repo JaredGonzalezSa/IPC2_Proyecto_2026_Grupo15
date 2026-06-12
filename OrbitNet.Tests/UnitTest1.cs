@@ -190,4 +190,29 @@ public class UnitTest1
 
         Assert.False(resultado);
     }
+    [Fact]
+    public void MatrizDispersa_InsertarTresNodos_ConectaHorizontalYVertical()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar("A", 10, 20);
+        matriz.Insertar("B", 10, -5);
+        matriz.Insertar("C", 15, 20);
+
+        Cabecera fila10 = matriz.Filas.InsertarOrdenado(10);
+        NodoMatriz? primerNodoFila = fila10.AccesoInterno;
+
+        Assert.NotNull(primerNodoFila);
+        Assert.Equal("B", primerNodoFila.IdElemento);
+        Assert.NotNull(primerNodoFila.Derecha);
+        Assert.Equal("A", primerNodoFila.Derecha.IdElemento);
+
+        Cabecera columna20 = matriz.Columnas.InsertarOrdenado(20);
+        NodoMatriz? primerNodoColumna = columna20.AccesoInterno;
+
+        Assert.NotNull(primerNodoColumna);
+        Assert.Equal("A", primerNodoColumna.IdElemento);
+        Assert.NotNull(primerNodoColumna.Abajo);
+        Assert.Equal("C", primerNodoColumna.Abajo.IdElemento);
+    }
 }

@@ -22,6 +22,7 @@ public class MatrizDispersa
         nuevoNodo.Longitud = longitud;
 
         InsertarEnFila(fila, nuevoNodo);
+        InsertarEnColumna(columna, nuevoNodo);
     }
 
     private void InsertarEnFila(Cabecera fila, NodoMatriz nuevoNodo)
@@ -57,4 +58,38 @@ public class MatrizDispersa
 
         actual.Derecha = nuevoNodo;
     }
+    private void InsertarEnColumna(Cabecera columna, NodoMatriz nuevoNodo)
+{
+    if (columna.AccesoInterno == null)
+    {
+        columna.AccesoInterno = nuevoNodo;
+        return;
+    }
+
+    NodoMatriz actual = columna.AccesoInterno;
+
+    if (nuevoNodo.Latitud < actual.Latitud)
+    {
+        nuevoNodo.Abajo = actual;
+        actual.Arriba = nuevoNodo;
+        columna.AccesoInterno = nuevoNodo;
+        return;
+    }
+
+    while (actual.Abajo != null &&
+           actual.Abajo.Latitud < nuevoNodo.Latitud)
+    {
+        actual = actual.Abajo;
+    }
+
+    nuevoNodo.Abajo = actual.Abajo;
+    nuevoNodo.Arriba = actual;
+
+    if (actual.Abajo != null)
+    {
+        actual.Abajo.Arriba = nuevoNodo;
+    }
+
+    actual.Abajo = nuevoNodo;
+}
 }
