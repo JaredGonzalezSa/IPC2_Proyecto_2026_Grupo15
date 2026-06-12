@@ -116,6 +116,7 @@ public class ArbolAVLSatelites
         ActualizarDatosBalanceo(nodoActual);
 
         // Caso RR: pesado a la derecha y el nuevo ID entró a la derecha del hijo derecho
+        // Se corrige con una rotación simple a la izquierda
         if (nodoActual.FactorEquilibrio > 1 &&
             string.Compare(nuevoSatelite.Id, nodoActual.Derecho!.Datos.Id, StringComparison.OrdinalIgnoreCase) > 0)
         {
