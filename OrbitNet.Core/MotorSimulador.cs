@@ -5,24 +5,40 @@ namespace OrbitNet.Core
 {
     public class MotorSimulador
     {
-        //Instanciacion de objetos
-        public Satelite[] SatelitesEcuatorialesCargados { get; private set; }
-        public Satelite[] SatelitesPolaresCargados { get; private set; }
-        public Antena[] AntenasCargadas { get; private set; }
-        // Guarda el último error de validación para que la API pueda responder con detalle.
+        //Buffer temporal  
+        public ListaSatelites SatelitesEcuatorialesCargados { get; private set; }
+        public ListaSatelites SatelitesPolaresCargados { get; private set; }
+        public ListaAntenas AntenasCargadas { get; private set; }
+        
         public string UltimoCodigoError { get; private set; }
         public string UltimoDetalleError { get; private set; }
 
+        //Estructura de datos  
+        public ArbolAVLSatelites CatalogoSatelites { get; private set; }
+        public MatrizDispersa EspacioFisico { get; private set; }
+
         public MotorSimulador()
         {
-            SatelitesEcuatorialesCargados = new Satelite[0];
-            SatelitesPolaresCargados = new Satelite[0];
-            AntenasCargadas = new Antena[0];
+            // Instanciación del Buffer 
+            SatelitesEcuatorialesCargados = new ListaSatelites();
+            SatelitesPolaresCargados = new ListaSatelites();
+            AntenasCargadas = new ListaAntenas();
+            
             UltimoCodigoError = string.Empty;
             UltimoDetalleError = string.Empty;
+
+            // Inicialización de las estructuas  
+            CatalogoSatelites = new ArbolAVLSatelites();
+            EspacioFisico = new MatrizDispersa();
         }
 
-        //Metodo principal de orquestacion
+        public void LimpiarEstructuras()
+        {
+            // Resetea las estructuras principales, previniendo leaks de memoria
+            CatalogoSatelites = new ArbolAVLSatelites();
+            EspacioFisico = new MatrizDispersa();
+        }
+
         public bool EjecutarCargaMasiva(string xmlData)
         {
             if (string.IsNullOrWhiteSpace(xmlData))
@@ -61,7 +77,7 @@ namespace OrbitNet.Core
             XmlNodeList? satelitesPolares = listasNodos[1];
             XmlNodeList? antenas = listasNodos[2];
 
-            // Si cualquiera de las validaciones falla, se rechaza toda la carga.
+            // Validación Transaccional Atómica (Rechazo total si hay 1 error)
             if (!ValidarSatelitesEcuatoriales(satelitesEcuatoriales) || 
                 !ValidarSatelitesPolares(satelitesPolares) || 
                 !ValidarAntenas(antenas))
@@ -69,12 +85,51 @@ namespace OrbitNet.Core
                 return false;
             }
 
-            // Instanciación
+            // Llenado del buffer de seguridad con las listas manuales
             SatelitesEcuatorialesCargados = InstanciarSatelites(satelitesEcuatoriales);
             SatelitesPolaresCargados = InstanciarSatelites(satelitesPolares);
             AntenasCargadas = InstanciarAntenas(antenas);
 
+            //Insercion en estructuras de datos (AVL y Matriz Dispersa)
+            CargarEnEstructuras();
+
             return true;
+        }
+
+        //Dispersion de datos 
+        private void CargarEnEstructuras()
+        {
+            LimpiarEstructuras(); // Purgamos TDAs antes de llenarlos
+
+            // Llenar el Catálogo (Árbol AVL) con los satélites Ecuatoriales
+            NodoSatelite? actualEcu = SatelitesEcuatorialesCargados.Primero;
+            while (actualEcu != null)
+            {
+                CatalogoSatelites.Insertar(actualEcu.Datos);
+                actualEcu = actualEcu.Siguiente;
+            }
+
+            // Llenar el Catálogo con los satélites Polares
+            NodoSatelite? actualPol = SatelitesPolaresCargados.Primero;
+            while (actualPol != null)
+            {
+                CatalogoSatelites.Insertar(actualPol.Datos);
+                actualPol = actualPol.Siguiente;
+            }
+
+            //  Llenar el Espacio Físico (Matriz Dispersa) con las Antenas Terrestres
+            NodoAntena? actualAnt = AntenasCargadas.Primero;
+            while (actualAnt != null)
+            {
+                string[] coords = actualAnt.Datos.Coordenadas.Split(',');
+                if (coords.Length == 2 && 
+                    double.TryParse(coords[0], out double lat) && 
+                    double.TryParse(coords[1], out double lon))
+                {
+                    EspacioFisico.Insertar(actualAnt.Datos.Id, lat, lon);
+                }
+                actualAnt = actualAnt.Siguiente;
+            }
         }
 
         private void EstablecerError(string codigo, string detalle)
@@ -89,22 +144,16 @@ namespace OrbitNet.Core
             UltimoDetalleError = string.Empty;
         }
 
-        //Metodos de instanciacion
-        private Satelite[] InstanciarSatelites(XmlNodeList? nodos)
+        private ListaSatelites InstanciarSatelites(XmlNodeList? nodos)
         {
-            if (nodos == null) return new Satelite[0];
+            ListaSatelites lista = new ListaSatelites();
+            if (nodos == null) return lista;
 
-            Satelite[] arreglo = new Satelite[nodos.Count];
-
-            for (int i = 0; i < nodos.Count; i++)
+            foreach (XmlNode? nodo in nodos)
             {
-                XmlNode? nodo = nodos[i];
-                
-                // Evitamos el warning de posible referencia nula
                 if (nodo == null) continue;
 
                 Satelite nuevoSatelite = new Satelite();
-
                 nuevoSatelite.Id = nodo.Attributes?["id"]?.Value ?? "";
                 nuevoSatelite.Nombre = nodo.SelectSingleNode("nombre")?.InnerText ?? "";
 
@@ -114,44 +163,37 @@ namespace OrbitNet.Core
                 XmlNode? frecNodo = nodo.SelectSingleNode("frecuencia");
                 if (frecNodo != null) nuevoSatelite.Frecuencia = double.Parse(frecNodo.InnerText);
 
-                arreglo[i] = nuevoSatelite;
+                lista.InsertarAlFinal(nuevoSatelite);
             }
 
-            return arreglo;
+            return lista;
         }
 
-        private Antena[] InstanciarAntenas(XmlNodeList? nodos)
+        private ListaAntenas InstanciarAntenas(XmlNodeList? nodos)
         {
-            if (nodos == null) return new Antena[0];
+            ListaAntenas lista = new ListaAntenas();
+            if (nodos == null) return lista;
 
-            Antena[] arreglo = new Antena[nodos.Count];
-
-            for (int i = 0; i < nodos.Count; i++)
+            foreach (XmlNode? nodo in nodos)
             {
-                XmlNode? nodo = nodos[i];
-                
-                // Evitamos el warning
                 if (nodo == null) continue;
 
                 Antena nuevaAntena = new Antena();
-
                 nuevaAntena.Id = nodo.Attributes?["id"]?.Value ?? "";
                 nuevaAntena.Nombre = nodo.SelectSingleNode("nombre")?.InnerText ?? "";
                 nuevaAntena.Coordenadas = nodo.SelectSingleNode("coordenadas")?.InnerText ?? "";
                 nuevaAntena.IpNodo = nodo.SelectSingleNode("ip_nodo")?.InnerText ?? "";
 
-                arreglo[i] = nuevaAntena;
+                lista.InsertarAlFinal(nuevaAntena);
             }
 
-            return arreglo;
+            return lista;
         }
 
-        //Metodos de validacion
         private bool ValidarSatelitesEcuatoriales(XmlNodeList? nodos)
         {
             if (nodos == null) return false;
 
-            // Agregamos XmlNode? para evitar el warning en la iteración
             foreach (XmlNode? nodo in nodos)
             {
                 if (nodo == null) continue;
@@ -206,8 +248,7 @@ namespace OrbitNet.Core
                     return false;
                 }
 
-                double frecuencia;
-                if (!double.TryParse(frecuenciaTexto, out frecuencia))
+                if (!double.TryParse(frecuenciaTexto, out _))
                 {
                     EstablecerError("INVALID_FREQUENCY", $"La frecuencia del satélite polar '{id}' es inválida: '{frecuenciaTexto}'.");
                     return false;
