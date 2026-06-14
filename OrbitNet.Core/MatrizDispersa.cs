@@ -25,6 +25,29 @@ public class MatrizDispersa
         InsertarEnColumna(columna, nuevoNodo);
     }
 
+    public NodoMatriz[] ObtenerNodos()
+    {
+        int cantidad = ContarNodos();
+        NodoMatriz[] nodos = new NodoMatriz[cantidad];
+        int indice = 0;
+
+        Cabecera? filaActual = Filas.Primero;
+        while (filaActual != null)
+        {
+            NodoMatriz? nodoActual = filaActual.AccesoInterno;
+            while (nodoActual != null)
+            {
+                nodos[indice] = nodoActual;
+                indice++;
+                nodoActual = nodoActual.Derecha;
+            }
+
+            filaActual = filaActual.Siguiente;
+        }
+
+        return nodos;
+    }
+
     private void InsertarEnFila(Cabecera fila, NodoMatriz nuevoNodo)
     {
         if (fila.AccesoInterno == null)
@@ -92,4 +115,24 @@ public class MatrizDispersa
 
     actual.Abajo = nuevoNodo;
 }
+
+    private int ContarNodos()
+    {
+        int cantidad = 0;
+        Cabecera? filaActual = Filas.Primero;
+
+        while (filaActual != null)
+        {
+            NodoMatriz? nodoActual = filaActual.AccesoInterno;
+            while (nodoActual != null)
+            {
+                cantidad++;
+                nodoActual = nodoActual.Derecha;
+            }
+
+            filaActual = filaActual.Siguiente;
+        }
+
+        return cantidad;
+    }
 }

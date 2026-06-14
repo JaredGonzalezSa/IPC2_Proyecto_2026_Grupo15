@@ -19,6 +19,17 @@ public class ArbolAVLSatelites
         Raiz = InsertarRecursivo(Raiz, nuevoSatelite);
     }
 
+    public Satelite[] ObtenerSatelitesOrdenados()
+    {
+        int cantidad = ContarNodos(Raiz);
+        Satelite[] satelites = new Satelite[cantidad];
+        int indice = 0;
+
+        LlenarInOrden(Raiz, satelites, ref indice);
+
+        return satelites;
+    }
+
     //retorna 0 si el nodo no existe; si existe, retorna su altura almacenada
     private int ObtenerAltura(NodoAVL? nodo)
     {
@@ -142,5 +153,28 @@ public class ArbolAVLSatelites
         // 3. Retornamos el nodo intacto. 
         // (En el Ticket A2, aquí es donde tu compañero calculará las alturas y las rotaciones).
         return nodoActual;
+    }
+
+    private int ContarNodos(NodoAVL? nodoActual)
+    {
+        if (nodoActual == null)
+        {
+            return 0;
+        }
+
+        return 1 + ContarNodos(nodoActual.Izquierdo) + ContarNodos(nodoActual.Derecho);
+    }
+
+    private void LlenarInOrden(NodoAVL? nodoActual, Satelite[] satelites, ref int indice)
+    {
+        if (nodoActual == null)
+        {
+            return;
+        }
+
+        LlenarInOrden(nodoActual.Izquierdo, satelites, ref indice);
+        satelites[indice] = nodoActual.Datos;
+        indice++;
+        LlenarInOrden(nodoActual.Derecho, satelites, ref indice);
     }
 }
