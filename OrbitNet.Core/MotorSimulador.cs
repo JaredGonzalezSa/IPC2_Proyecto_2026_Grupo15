@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Xml;
 
 namespace OrbitNet.Core
@@ -123,8 +124,8 @@ namespace OrbitNet.Core
             {
                 string[] coords = actualAnt.Datos.Coordenadas.Split(',');
                 if (coords.Length == 2 && 
-                    double.TryParse(coords[0], out double lat) && 
-                    double.TryParse(coords[1], out double lon))
+                    double.TryParse(coords[0], CultureInfo.InvariantCulture, out double lat) && 
+                    double.TryParse(coords[1], CultureInfo.InvariantCulture, out double lon))
                 {
                     EspacioFisico.Insertar(actualAnt.Datos.Id, lat, lon);
                 }
@@ -161,7 +162,10 @@ namespace OrbitNet.Core
                 if (ipNodo != null) nuevoSatelite.Ip = ipNodo.InnerText;
 
                 XmlNode? frecNodo = nodo.SelectSingleNode("frecuencia");
-                if (frecNodo != null) nuevoSatelite.Frecuencia = double.Parse(frecNodo.InnerText);
+                if (frecNodo != null)
+                {
+                    nuevoSatelite.Frecuencia = double.Parse(frecNodo.InnerText, CultureInfo.InvariantCulture);
+                }
 
                 lista.InsertarAlFinal(nuevoSatelite);
             }
@@ -248,7 +252,7 @@ namespace OrbitNet.Core
                     return false;
                 }
 
-                if (!double.TryParse(frecuenciaTexto, out _))
+                if (!double.TryParse(frecuenciaTexto, CultureInfo.InvariantCulture, out _))
                 {
                     EstablecerError("INVALID_FREQUENCY", $"La frecuencia del satélite polar '{id}' es inválida: '{frecuenciaTexto}'.");
                     return false;
