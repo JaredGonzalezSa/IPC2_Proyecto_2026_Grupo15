@@ -5,6 +5,40 @@ namespace OrbitNet.Tests;
 public class UnitTest1
 {
     [Fact]
+    public void ArbolAVLSatelites_ObtenerSatelitesOrdenados_RetornaIdsEnOrdenAlfabetico()
+    {
+        ArbolAVLSatelites arbol = new ArbolAVLSatelites();
+
+        arbol.Insertar(new Satelite { Id = "SAT-POL-1002", Nombre = "B" });
+        arbol.Insertar(new Satelite { Id = "SAT-ECU-0001", Nombre = "A" });
+        arbol.Insertar(new Satelite { Id = "SAT-POL-1001", Nombre = "C" });
+
+        Satelite[] satelitesOrdenados = arbol.ObtenerSatelitesOrdenados();
+
+        Assert.Equal(3, satelitesOrdenados.Length);
+        Assert.Equal("SAT-ECU-0001", satelitesOrdenados[0].Id);
+        Assert.Equal("SAT-POL-1001", satelitesOrdenados[1].Id);
+        Assert.Equal("SAT-POL-1002", satelitesOrdenados[2].Id);
+    }
+
+    [Fact]
+    public void MatrizDispersa_ObtenerNodos_RetornaTodosLosNodosInsertados()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar("ANT-1", 14.5, -90.1);
+        matriz.Insertar("ANT-2", 14.5, -89.9);
+        matriz.Insertar("ANT-3", 15.0, -90.1);
+
+        NodoMatriz[] nodos = matriz.ObtenerNodos();
+
+        Assert.Equal(3, nodos.Length);
+        Assert.Equal("ANT-1", nodos[0].IdElemento);
+        Assert.Equal("ANT-2", nodos[1].IdElemento);
+        Assert.Equal("ANT-3", nodos[2].IdElemento);
+    }
+
+    [Fact]
     public void ListaCabeceras_InsertarOrdenado_MantieneOrdenAscendenteSinDuplicados()
     {
         ListaCabeceras lista = new ListaCabeceras();

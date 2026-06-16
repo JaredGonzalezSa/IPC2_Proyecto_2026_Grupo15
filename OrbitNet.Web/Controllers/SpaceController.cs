@@ -36,9 +36,9 @@ public class SpaceController : ControllerBase
         if (exito)
         {
             //Calcular total de nodos procesados
-            int totalNodos = _motor.SatelitesEcuatorialesCargados.Length +
-                             _motor.SatelitesPolaresCargados.Length +
-                             _motor.AntenasCargadas.Length;
+            int totalNodos = _motor.SatelitesEcuatorialesCargados.Cuenta +
+                             _motor.SatelitesPolaresCargados.Cuenta +
+                             _motor.AntenasCargadas.Cuenta;
             return Ok(new
             {
                 status = "Success",
@@ -63,5 +63,31 @@ public class SpaceController : ControllerBase
                 ? "El XML contiene una violación sintáctica o estructural."
                 : _motor.UltimoDetalleError
         });
+    }
+
+    [HttpGet("satellites")]
+    public IActionResult ObtenerSatelites()
+    {
+        Satelite[] satelites = _motor.CatalogoSatelites.ObtenerSatelitesOrdenados();
+        return Ok(satelites);
+    }
+
+    [HttpGet("map")]
+    public IActionResult ObtenerMapa()
+    {
+        NodoMatriz[] nodos = _motor.EspacioFisico.ObtenerNodos();
+        MapNodeResponse[] respuesta = new MapNodeResponse[nodos.Length];
+
+        for (int i = 0; i < nodos.Length; i++)
+        {
+            respuesta[i] = new MapNodeResponse
+            {
+                Id = nodos[i].IdElemento,
+                Latitud = nodos[i].Latitud,
+                Longitud = nodos[i].Longitud
+            };
+        }
+
+        return Ok(respuesta);
     }
 }
