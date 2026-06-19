@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 
 namespace OrbitNet.Core;
 
@@ -176,5 +177,59 @@ public class ArbolAVLSatelites
         satelites[indice] = nodoActual.Datos;
         indice++;
         LlenarInOrden(nodoActual.Derecho, satelites, ref indice);
+    }
+    public string GenerarDot()
+    {
+        StringBuilder sb = new StringBuilder();
+
+        sb.AppendLine("digraph AVL {");
+        sb.AppendLine("node [shape=record, style=filled, fillcolor=lightblue];");
+
+        if (Raiz == null)
+        {
+            sb.AppendLine("vacio [label=\"Árbol vacío\"];");
+        }
+        else
+        {
+            GenerarDotRecursivo(Raiz, sb);
+        }
+    
+
+        sb.AppendLine("}");
+
+        return sb.ToString();
+    }
+
+    private void GenerarDotRecursivo(NodoAVL nodo, StringBuilder sb)
+        {
+            string idNodo = LimpiarIdDot(nodo.Datos.Id);
+
+            sb.AppendLine(
+            $"{idNodo} [label=\"ID: {nodo.Datos.Id}\\nFE: {nodo.FactorEquilibrio}\"];"
+        );
+
+        if (nodo.Izquierdo != null)
+        {
+            string idIzquierdo = LimpiarIdDot(nodo.Izquierdo.Datos.Id);
+            sb.AppendLine($"{idNodo} -> {idIzquierdo};");
+            GenerarDotRecursivo(nodo.Izquierdo, sb);
+        }
+
+        if (nodo.Derecho != null)
+        {
+            string idDerecho = LimpiarIdDot(nodo.Derecho.Datos.Id);
+            sb.AppendLine($"{idNodo} -> {idDerecho};");
+            GenerarDotRecursivo(nodo.Derecho, sb);
+        }
+    }
+
+
+    private string LimpiarIdDot(string id)
+    {
+        return id
+            .Replace("-", "_")
+            .Replace(".", "_")
+            .Replace(",", "_")
+            .Replace(" ", "_");
     }
 }
