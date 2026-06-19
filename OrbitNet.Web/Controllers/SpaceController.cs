@@ -72,6 +72,31 @@ public class SpaceController : ControllerBase
         return Ok(satelites);
     }
 
+    // Endpoint para eliminar un satélite del catálogo AVL
+    [HttpDelete("satellite/{id}")]
+    public IActionResult EliminarSatelite(string id)
+    {
+        // Se intenta eliminar el satélite
+        bool eliminado = _motor.CatalogoSatelites.Eliminar(id);
+
+        // Si sí existía, retorna éxito
+        if (eliminado)
+        {
+            return Ok(new
+            {
+                status = "Deleted",
+                message = $"El satélite {id} fue eliminado correctamente del árbol AVL."
+            });
+        }
+
+        // Si no existe, retorna NotFound
+        return NotFound(new
+        {
+            status = "NotFound",
+            message = $"No se encontró un satélite con el ID {id}."
+        });
+    }
+
     [HttpGet("map")]
     public IActionResult ObtenerMapa()
     {
