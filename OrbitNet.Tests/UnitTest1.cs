@@ -249,4 +249,48 @@ public class UnitTest1
         Assert.NotNull(primerNodoColumna.Abajo);
         Assert.Equal("C", primerNodoColumna.Abajo.IdElemento);
     }
+    [Fact]
+    public void ArbolAVLSatelites_GenerarDot_RetornaCodigoDotValido()
+    {
+        ArbolAVLSatelites arbol = new ArbolAVLSatelites();
+
+        Satelite satelite1 = new Satelite();
+        satelite1.Id = "SAT-POL-1002";
+        satelite1.Nombre = "Polar 2";
+        satelite1.Frecuencia = 450.30;
+
+        Satelite satelite2 = new Satelite();
+        satelite2.Id = "SAT-POL-1001";
+        satelite2.Nombre = "Polar 1";
+        satelite2.Frecuencia = 450.15;
+
+        arbol.Insertar(satelite1);
+        arbol.Insertar(satelite2);
+
+        string dot = arbol.GenerarDot();
+
+        Assert.Contains("digraph AVL", dot);
+        Assert.Contains("SAT-POL-1002", dot);
+        Assert.Contains("SAT-POL-1001", dot);
+        Assert.Contains("FE:", dot);
+    }
+
+    [Fact]
+    public void MatrizDispersa_GenerarDot_RetornaCodigoDotValido()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar("ANT1", 14.5, -90.1);
+        matriz.Insertar("ANT2", 14.5, -89.9);
+        matriz.Insertar("SAT1", 15.0, -90.1);
+
+        string dot = matriz.GenerarDot();
+
+        Assert.Contains("digraph Matriz", dot);
+        Assert.Contains("rank=same", dot);
+        Assert.Contains("dir=both", dot);
+        Assert.Contains("ANT1", dot);
+        Assert.Contains("ANT2", dot);
+        Assert.Contains("SAT1", dot);
+    }
 }
