@@ -177,4 +177,129 @@ public class ArbolAVLSatelites
         indice++;
         LlenarInOrden(nodoActual.Derecho, satelites, ref indice);
     }
+
+        // Método público que permite eliminar un satélite por su ID
+    public bool Eliminar(string idSatelite)
+    {
+        bool eliminado = false;
+
+        // La raíz puede cambiar después del rebalanceo
+        Raiz = EliminarRecursivo(Raiz, idSatelite, ref eliminado);
+
+        return eliminado;
+    }
+
+    // Método recursivo encargado de buscar y eliminar el nodo
+    private NodoAVL? EliminarRecursivo(NodoAVL? nodo, string id, ref bool eliminado)
+    {
+        // Caso base: el nodo no existe
+        if (nodo == null)
+        {
+            return null;
+        }
+
+        // Comparamos el ID buscado con el ID del nodo actual
+        int comparacion = string.Compare(
+            id,
+            nodo.Datos.Id,
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        // Si es menor, buscamos por la izquierda
+        if (comparacion < 0)
+        {
+            nodo.Izquierdo = EliminarRecursivo(nodo.Izquierdo, id, ref eliminado);
+        }
+        // Si es mayor, buscamos por la derecha
+        else if (comparacion > 0)
+        {
+            nodo.Derecho = EliminarRecursivo(nodo.Derecho, id, ref eliminado);
+        }
+        else
+        {
+        // Encontramos el nodo a eliminar
+        eliminado = true;
+
+        // Caso 1: El nodo es una hoja
+        if (nodo.Izquierdo == null && nodo.Derecho == null)
+        {
+            return null;
+        }
+
+        // Caso 2: Solo tiene hijo derecho
+        if (nodo.Izquierdo == null)
+        {
+            return nodo.Derecho;
+        }
+
+        // Caso 2: Solo tiene hijo izquierdo
+        if (nodo.Derecho == null)
+        {
+            return nodo.Izquierdo;
+        }
+
+        // Caso 3: Tiene dos hijos
+        // Se busca el sucesor In-Order
+        NodoAVL sucesor = BuscarMinimo(nodo.Derecho);
+
+        // Se copian los datos del sucesor
+        nodo.Datos = sucesor.Datos;
+
+        // Ahora se elimina el sucesor del subárbol derecho
+        bool eliminadoSucesor = false;
+        nodo.Derecho = EliminarRecursivo(
+            nodo.Derecho,
+            sucesor.Datos.Id,
+            ref eliminadoSucesor
+        );
+    }
+
+    // Se recalculan altura y factor de equilibrio
+    ActualizarDatosBalanceo(nodo);
+
+    // Árbol cargado hacia la izquierda
+    if (nodo.FactorEquilibrio < -1)
+    {
+        // Caso LL
+        if (ObtenerFactorEquilibrio(nodo.Izquierdo) <= 0)
+        {
+            return RotacionDerecha(nodo);
+        }
+
+        // Caso LR
+        nodo.Izquierdo = RotacionIzquierda(nodo.Izquierdo!);
+        return RotacionDerecha(nodo);
+    }
+
+    // Árbol cargado hacia la derecha
+    if (nodo.FactorEquilibrio > 1)
+    {
+        // Caso RR
+        if (ObtenerFactorEquilibrio(nodo.Derecho) >= 0)
+        {
+            return RotacionIzquierda(nodo);
+        }
+
+        // Caso RL
+        nodo.Derecho = RotacionDerecha(nodo.Derecho!);
+        return RotacionIzquierda(nodo);
+    }
+
+    // Se retorna el nodo ya balanceado
+    return nodo;
+    }
+
+    // Busca el nodo más pequeño del subárbol derecho
+    // Este nodo será el sucesor In-Order
+    private NodoAVL BuscarMinimo(NodoAVL nodo)
+    {
+        NodoAVL actual = nodo;
+
+        while (actual.Izquierdo != null)
+        {
+            actual = actual.Izquierdo;
+        }
+
+        return actual;
+    }
 }
