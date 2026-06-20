@@ -64,7 +64,9 @@
                             <h5 class="mb-0">Visor Árbol AVL</h5>
                         </div>
                         <div class="card-body">
-                            <div id="svgArbol"></div>
+                            <div id="svgArbol" class="text-muted">
+                                Aquí se mostrará el render del árbol en la siguiente fase.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -74,7 +76,9 @@
                             <h5 class="mb-0">Visor Matriz Dispersa</h5>
                         </div>
                         <div class="card-body">
-                            <div id="svgMatriz"></div>
+                            <div id="svgMatriz" class="text-muted">
+                                Aquí se mostrará el render de la matriz en la siguiente fase.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -89,6 +93,8 @@
         const botonCargar = document.getElementById("btnCargar");
         const consolaLogs = document.getElementById("consolaLogs");
         const tablaSatelites = document.getElementById("tablaSatelites");
+        const svgArbol = document.getElementById("svgArbol");
+        const svgMatriz = document.getElementById("svgMatriz");
 
         function agregarLog(mensaje, claseCss) {
             const linea = document.createElement("div");
@@ -132,7 +138,17 @@
             const satelites = await respuesta.json();
 
             renderizarSatelites(satelites);
+            svgArbol.textContent = `Render pendiente. Satélites listos para graficar: ${satelites.length}.`;
             agregarLog(`[Éxito] Satélites recibidos: ${satelites.length}.`, "text-info");
+        }
+
+        async function cargarMapa() {
+            const respuesta = await fetch("/api/v1/space/map");
+            const nodos = await respuesta.json();
+
+            // Se deja un resumen visible mientras llega la fase de renderizado SVG.
+            svgMatriz.textContent = `Render pendiente. Nodos espaciales disponibles: ${nodos.length}.`;
+            agregarLog(`[Info] Nodos espaciales recibidos: ${nodos.length}.`, "text-info");
         }
 
         botonCargar.addEventListener("click", () => {
@@ -169,6 +185,7 @@
                         agregarLog("[Éxito] Nodos cargados correctamente.", "text-success");
                         agregarLog(`[Info] ${result.message}`, "text-light");
                         await cargarSatelites();
+                        await cargarMapa();
                         return;
                     }
 
