@@ -1,45 +1,82 @@
-﻿@{
-    ViewData["Title"] = "Carga Masiva XML";
+@{
+    ViewData["Title"] = "Carga SPA de Configuración";
 }
 
-<div class="container mt-5">
+<div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-10">
-            <div class="card shadow">
+        <div class="col-lg-10">
+            <div class="card shadow-sm mb-4">
                 <div class="card-header bg-primary text-white">
-                    <h3 class="mb-0">Carga Masiva de Configuración Satelital</h3>
+                    <h3 class="mb-0">Carga de Configuración XML</h3>
                 </div>
                 <div class="card-body">
                     <p class="text-muted">
-                        Pegue el contenido del archivo XML de configuración de la constelación satelital.
-                        El sistema validará y cargará los datos en memoria RAM.
+                        Selecciona un archivo XML para cargar la configuración en memoria sin recargar la página.
                     </p>
-                    
-                    <!-- Formulario con IDs para JavaScript -->
-                    <form id="formCargaXml">
-                        <div class="mb-3">
-                            <label for="XmlData" class="form-label">
-                                <strong>Contenido XML:</strong>
-                            </label>
-                            <textarea 
-                                class="form-control" 
-                                id="XmlData" 
-                                name="XmlData" 
-                                rows="15" 
-                                placeholder="&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;&#10;&lt;orbitnet&gt;&#10;  &lt;constelaciones_ecuatoriales&gt;&#10;    &lt;satelite id=&quot;SAT-ECU-0001&quot;&gt;&#10;      &lt;nombre&gt;Starlink-Norte-A&lt;/nombre&gt;&#10;      &lt;enlace_ip&gt;127.0.0.1&lt;/enlace_ip&gt;&#10;    &lt;/satelite&gt;&#10;  &lt;/constelaciones_ecuatoriales&gt;&#10;  ...&#10;&lt;/orbitnet&gt;"
-                                required
-                            ></textarea>
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-8">
+                            <label for="xmlFile" class="form-label"><strong>Archivo XML</strong></label>
+                            <input type="file" id="xmlFile" accept=".xml" class="form-control" />
                         </div>
-                        
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-success btn-lg">
+                        <div class="col-md-4 d-grid">
+                            <button id="btnCargar" type="button" class="btn btn-primary">
                                 Cargar Configuración
                             </button>
                         </div>
-                    </form>
-                    
-                    <!-- Contenedor para mensajes de respuesta -->
-                    <div id="contenedorMensaje" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Consola de Logs</h4>
+                </div>
+                <div class="card-body">
+                    <div id="consolaLogs" class="bg-dark text-light p-2 rounded" style="height: 150px; overflow-y: scroll; font-family: monospace;"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">Satélites Cargados</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>IP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaSatelites"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Visor Árbol AVL</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="svgArbol"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Visor Matriz Dispersa</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="svgMatriz"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -48,81 +85,109 @@
 
 @section Scripts {
     <script>
-        document.getElementById('formCargaXml').addEventListener('submit', async function(event) {
-            // EVITAR QUE LA PAGINA SE RECARGUE
-            event.preventDefault();
-            
-            // Limpiar mensajes anteriores
-            const contenedorMensaje = document.getElementById('contenedorMensaje');
-            contenedorMensaje.innerHTML = '';
-            
-            // CAPTURAR EL TEXTO DEL USUARIO
-            const xmlText = document.getElementById('XmlData').value;
-            
-            // Validar que no esté vacío
-            if (!xmlText.trim()) {
-                contenedorMensaje.innerHTML = `
-                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <strong>Advertencia:</strong> Debe ingresar contenido XML.
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>`;
+        const inputXml = document.getElementById("xmlFile");
+        const botonCargar = document.getElementById("btnCargar");
+        const consolaLogs = document.getElementById("consolaLogs");
+        const tablaSatelites = document.getElementById("tablaSatelites");
+
+        function agregarLog(mensaje, claseCss) {
+            const linea = document.createElement("div");
+            const texto = document.createElement("span");
+
+            texto.className = claseCss;
+            texto.textContent = mensaje;
+
+            linea.appendChild(texto);
+            consolaLogs.appendChild(linea);
+            consolaLogs.scrollTop = consolaLogs.scrollHeight;
+        }
+
+        function limpiarTabla() {
+            tablaSatelites.innerHTML = "";
+        }
+
+        function renderizarSatelites(satelites) {
+            limpiarTabla();
+
+            satelites.forEach((satelite) => {
+                // Se crean filas nuevas con los datos devueltos por la API.
+                const fila = document.createElement("tr");
+                const celdaId = document.createElement("td");
+                const celdaNombre = document.createElement("td");
+                const celdaIp = document.createElement("td");
+
+                celdaId.textContent = satelite.id;
+                celdaNombre.textContent = satelite.nombre;
+                celdaIp.textContent = satelite.ip;
+
+                fila.appendChild(celdaId);
+                fila.appendChild(celdaNombre);
+                fila.appendChild(celdaIp);
+                tablaSatelites.appendChild(fila);
+            });
+        }
+
+        async function cargarSatelites() {
+            const respuesta = await fetch("/api/v1/space/satellites");
+            const satelites = await respuesta.json();
+
+            renderizarSatelites(satelites);
+            agregarLog(`[Éxito] Satélites recibidos: ${satelites.length}.`, "text-info");
+        }
+
+        botonCargar.addEventListener("click", () => {
+            const archivo = inputXml.files[0];
+
+            if (!archivo) {
+                agregarLog("[Error] Debes seleccionar un archivo XML antes de cargar.", "text-danger");
                 return;
             }
-            
-            // Deshabilitar botón durante la carga
-            const submitButton = this.querySelector('button[type="submit"]');
-            const originalButtonText = submitButton.innerHTML;
-            submitButton.disabled = true;
-            submitButton.innerHTML = 'Cargando...';
-            
-            try {
-                // ENVIAR LA PETICION POST A LA API
-                const response = await fetch('/api/v1/space/config', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ xml_data: xmlText })
-                });
-                
-                // LEER LA RESPUESTA JSON DEL SERVIDOR
-                const result = await response.json();
-                
-                // MANEJO DE LA UI (ACTUALIZAR EL DOM) 
-                if (response.ok) {
-                    // Éxito - Alerta verde
-                    contenedorMensaje.innerHTML = `
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <h5 class="alert-heading">✅ ${result.status}</h5>
-                            <p class="mb-1">${result.message}</p>
-                            <p class="mb-0"><small><strong>Timestamp:</strong> ${result.timestamp}</small></p>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>`;
 
-                } else {
-                    // Error del servidor - Alerta roja
-                    contenedorMensaje.innerHTML = `
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <h5 class="alert-heading">❌ ${result.status}</h5>
-                            <p class="mb-1"><strong>Código de Error:</strong> ${result.error_code}</p>
-                            <p class="mb-0">${result.details}</p>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>`;
+            const reader = new FileReader();
+
+            botonCargar.disabled = true;
+            botonCargar.textContent = "Cargando...";
+            limpiarTabla();
+            agregarLog(`[Info] Leyendo archivo: ${archivo.name}`, "text-warning");
+
+            // El navegador lee el XML como texto plano antes de enviarlo a la API.
+            reader.onload = async () => {
+                const xmlText = reader.result ?? "";
+
+                try {
+                    const response = await fetch("/api/v1/space/config", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ xmlData: xmlText })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        agregarLog("[Éxito] Nodos cargados correctamente.", "text-success");
+                        agregarLog(`[Info] ${result.message}`, "text-light");
+                        await cargarSatelites();
+                        return;
+                    }
+
+                    agregarLog(`[Error] ${result.details}`, "text-danger");
+                } catch (error) {
+                    agregarLog(`[Error] No se pudo conectar con la API: ${error.message}`, "text-danger");
+                } finally {
+                    botonCargar.disabled = false;
+                    botonCargar.textContent = "Cargar Configuración";
                 }
-            } catch (error) {
-                // Error de conexión - Alerta amarilla
-                contenedorMensaje.innerHTML = `
-                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <h5 class="alert-heading">⚠️ Error de Conexión</h5>
-                        <p class="mb-0">No se pudo conectar con el servidor. Verifique que la aplicación esté ejecutándose.</p>
-                        <p class="mb-0 mt-2"><small><strong>Detalle técnico:</strong> ${error.message}</small></p>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>`;
-            } finally {
-                // Restaurar botón
-                submitButton.disabled = false;
-                submitButton.innerHTML = originalButtonText;
-            }
+            };
+
+            reader.onerror = () => {
+                agregarLog("[Error] No fue posible leer el archivo XML seleccionado.", "text-danger");
+                botonCargar.disabled = false;
+                botonCargar.textContent = "Cargar Configuración";
+            };
+
+            reader.readAsText(archivo);
         });
     </script>
 }
