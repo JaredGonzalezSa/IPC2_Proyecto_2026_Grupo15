@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using OrbitNet.Core;
 using OrbitNet.Web.Models;
 using OrbitNet.Web.Security;
+using OrbitNet.Web.Services;
 
 namespace OrbitNet.Web.Controllers;
 
@@ -11,11 +12,16 @@ public class SpaceController : ControllerBase
 {
     private readonly ILogger<SpaceController> _logger;
     private readonly MotorSimulador _motor;
+    private readonly RelayClientService _relayClient;
 
-    public SpaceController(MotorSimulador motor, ILogger<SpaceController> logger)
+    public SpaceController(
+        MotorSimulador motor,
+        ILogger<SpaceController> logger,
+        RelayClientService relayClient)
     {
-        _motor = motor; // Ahora se inyecta en lugar de instanciarse
+        _motor = motor;
         _logger = logger;
+        _relayClient = relayClient;
     }
 
     [HttpPost("config")]
@@ -151,6 +157,37 @@ public class SpaceController : ControllerBase
             status = "Routed",
             message = "Mensaje recibido y encolado correctamente en el buffer relay de la constelación.",
             buffer_count = _motor.BufferRelay.Count
+        });
+    }
+    [HttpPost("relay/send")]
+    public async Task<IActionResult> EnviarRelay([FromBody] RelayMessageRequest? request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "El cuerpo JSON del mensaje relay está vacío."
+            });
+        }
+
+        int puertoActual = HttpContext.Connection.LocalPort;
+
+        bool enviado = await _relayClient.EnviarRelayAsync(request, puertoActual);
+
+        if (!enviado)
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "No se pudo enviar el mensaje relay al puerto hermano."
+            });
+        }
+
+        return Ok(new
+        {
+            status = "Sent",
+            message = "Mensaje relay enviado correctamente al puerto hermano."
         });
     }
 }

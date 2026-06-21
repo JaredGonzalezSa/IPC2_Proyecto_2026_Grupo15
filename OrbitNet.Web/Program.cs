@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using OrbitNet.Core;
 using System.Globalization;
+using OrbitNet.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ builder.Services.AddSingleton<MotorSimulador>();
 
 // HttpClient para futuras integraciones con servicios externos
 builder.Services.AddHttpClient();
+builder.Services.AddScoped<RelayClientService>();
 
 var app = builder.Build();
 
