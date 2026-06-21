@@ -10,12 +10,15 @@ namespace OrbitNet.Core
 
         public double Frecuencia { get; set; }
 
+        public BufferMensajesAbb Buffer { get; set; }
+
         public Satelite()
         {
             Id = "";
             Nombre = "";
             Ip = "";
             Frecuencia = 0;
+            Buffer = new BufferMensajesAbb();
         }
     }
 }
