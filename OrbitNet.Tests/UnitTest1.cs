@@ -1,4 +1,7 @@
-ï»¿using OrbitNet.Core;
+using OrbitNet.Core;
+using OrbitNet.Core.Models;
+using OrbitNet.Core.DataStructures;
+using OrbitNet.Core.Services;
 
 namespace OrbitNet.Tests;
 
@@ -93,7 +96,7 @@ public class UnitTest1
 
             <antenas_terrestres>
                 <antena id="ANT-GTM-401">
-                    <nombre>EstaciÃ³n Central USAC</nombre>
+                    <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
                 </antena>
@@ -116,7 +119,7 @@ public class UnitTest1
         <orbitnet>
             <constelaciones_ecuatoriales>
                 <satelite id="SAT-ECU-99">
-                    <nombre>SatÃ©lite Defectuoso</nombre>
+                    <nombre>Satélite Defectuoso</nombre>
                     <enlace_ip>127.0.0.1</enlace_ip>
                 </satelite>
             </constelaciones_ecuatoriales>
@@ -132,7 +135,7 @@ public class UnitTest1
 
             <antenas_terrestres>
                 <antena id="ANT-GTM-401">
-                    <nombre>EstaciÃ³n Central USAC</nombre>
+                    <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
                 </antena>
@@ -155,7 +158,7 @@ public class UnitTest1
         <orbitnet>
             <constelaciones_ecuatoriales>
                 <satelite id="SAT-ECU-0001">
-                    <nombre>SatÃ©lite Defectuoso IP</nombre>
+                    <nombre>Satélite Defectuoso IP</nombre>
                     <enlace_ip>172.300.4.1</enlace_ip>
                 </satelite>
             </constelaciones_ecuatoriales>
@@ -171,7 +174,7 @@ public class UnitTest1
 
             <antenas_terrestres>
                 <antena id="ANT-GTM-401">
-                    <nombre>EstaciÃ³n Central USAC</nombre>
+                    <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
                 </antena>

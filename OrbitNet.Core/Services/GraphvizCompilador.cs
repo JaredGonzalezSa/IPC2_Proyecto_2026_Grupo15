@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace OrbitNet.Core
+namespace OrbitNet.Core.Services
 {
     /// <summary>
     /// Servicio de compilación de código DOT a formato vectorial SVG en caliente.

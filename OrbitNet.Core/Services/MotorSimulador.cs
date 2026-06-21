@@ -1,8 +1,10 @@
 using System;
 using System.Globalization;
 using System.Xml;
+using OrbitNet.Core.Models;
+using OrbitNet.Core.DataStructures;
 
-namespace OrbitNet.Core
+namespace OrbitNet.Core.Services
 {
     public class MotorSimulador
     {

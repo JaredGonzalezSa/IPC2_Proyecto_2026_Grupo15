@@ -1,6 +1,7 @@
+using OrbitNet.Core.Models;
 using System;
 
-namespace OrbitNet.Core
+namespace OrbitNet.Core.DataStructures
 {
     /// <summary>
     /// Estructura de Árbol Binario de Búsqueda (ABB) que funge como Cola de Prioridad en memoria.
@@ -165,3 +166,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

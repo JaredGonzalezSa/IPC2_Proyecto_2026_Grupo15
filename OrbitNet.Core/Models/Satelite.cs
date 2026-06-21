@@ -1,4 +1,5 @@
-namespace OrbitNet.Core
+using OrbitNet.Core.DataStructures;
+namespace OrbitNet.Core.Models
 {
     public class Satelite
     {
@@ -22,3 +23,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

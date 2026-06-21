@@ -1,6 +1,10 @@
+using System;
+using System.IO;
 using System.Xml;
+using OrbitNet.Core.Models;
+using OrbitNet.Core.DataStructures;
 
-namespace OrbitNet.Core;
+namespace OrbitNet.Core.Services;
 
 public class ConfiguracionParser
 {

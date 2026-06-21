@@ -1,4 +1,5 @@
-namespace OrbitNet.Core;
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures;
 
 public class ListaCabeceras
 {
@@ -53,3 +54,4 @@ public class ListaCabeceras
         return nuevaCabecera;
     }
 }
+

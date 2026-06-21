@@ -1,4 +1,5 @@
-namespace OrbitNet.Core
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures
 {
     /// <summary>
     /// Lista enlazada manual para almacenar la bitácora de logs sin usar System.Collections.Generic.
@@ -65,3 +66,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

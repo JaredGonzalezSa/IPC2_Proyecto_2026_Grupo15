@@ -1,4 +1,5 @@
-namespace OrbitNet.Core
+using OrbitNet.Core.DataStructures;
+namespace OrbitNet.Core.Models
 {
     public class Antena
     {
@@ -19,3 +20,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

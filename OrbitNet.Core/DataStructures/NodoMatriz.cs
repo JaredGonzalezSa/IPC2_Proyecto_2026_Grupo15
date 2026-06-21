@@ -1,4 +1,5 @@
-namespace OrbitNet.Core;
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures;
 
 public class NodoMatriz
 {
@@ -17,3 +18,4 @@ public class NodoMatriz
         IdElemento = string.Empty;
     }
 }
+

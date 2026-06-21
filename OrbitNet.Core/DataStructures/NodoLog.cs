@@ -1,4 +1,5 @@
-namespace OrbitNet.Core
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures
 {
     /// <summary>
     /// Representa un nodo enlazado para registrar logs de auditoría de forma manual.
@@ -15,3 +16,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

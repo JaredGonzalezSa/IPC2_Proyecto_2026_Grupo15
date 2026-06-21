@@ -1,6 +1,7 @@
+using OrbitNet.Core.Models;
 using System;
 
-namespace OrbitNet.Core
+namespace OrbitNet.Core.DataStructures
 {
     /// <summary>
     /// Representa un nodo individual dentro del Árbol Binario de Búsqueda (ABB).
@@ -61,3 +62,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

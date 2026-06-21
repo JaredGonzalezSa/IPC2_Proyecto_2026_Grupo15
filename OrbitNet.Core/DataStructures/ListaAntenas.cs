@@ -1,38 +1,39 @@
-namespace OrbitNet.Core;
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures;
 
-public class NodoSatelite
+public class NodoAntena
 {
-    public Satelite Datos { get; set; }
-    public NodoSatelite? Siguiente { get; set; }
+    public Antena Datos { get; set; }
+    public NodoAntena? Siguiente { get; set; }
 
-    public NodoSatelite(Satelite datos)
+    public NodoAntena(Antena datos)
     {
         Datos = datos;
         Siguiente = null;
     }
 }
 
-public class ListaSatelites
+public class ListaAntenas
 {
-    public NodoSatelite? Primero { get; private set; }
+    public NodoAntena? Primero { get; private set; }
     public int Cuenta { get; private set; }
 
-    public ListaSatelites()
+    public ListaAntenas()
     {
         Primero = null;
         Cuenta = 0;
     }
 
-    public void InsertarAlFinal(Satelite satelite)
+    public void InsertarAlFinal(Antena antena)
     {
-        NodoSatelite nuevo = new NodoSatelite(satelite);
+        NodoAntena nuevo = new NodoAntena(antena);
         if (Primero == null)
         {
             Primero = nuevo;
         }
         else
         {
-            NodoSatelite actual = Primero;
+            NodoAntena actual = Primero;
             while (actual.Siguiente != null)
             {
                 actual = actual.Siguiente;
@@ -42,3 +43,4 @@ public class ListaSatelites
         Cuenta++;
     }
 }
+

@@ -1,6 +1,7 @@
+using OrbitNet.Core.DataStructures;
 using System;
 
-namespace OrbitNet.Core
+namespace OrbitNet.Core.Models
 {
     /// <summary>
     /// Representa una entrada individual de la bitácora de auditoría.
@@ -25,3 +26,4 @@ namespace OrbitNet.Core
         }
     }
 }
+

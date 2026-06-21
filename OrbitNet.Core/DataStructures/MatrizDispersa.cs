@@ -1,6 +1,7 @@
+using OrbitNet.Core.Models;
 using System.Text;
 
-namespace OrbitNet.Core;
+namespace OrbitNet.Core.DataStructures;
 
 public class MatrizDispersa
 {
@@ -138,7 +139,69 @@ public class MatrizDispersa
         return cantidad;
     }
 
-    public string GenerarCodigoDot_MemoriaFisica()
+    public NodoMatriz? BuscarPorId(string id)
+    {
+        Cabecera? filaActual = Filas.Primero;
+        while (filaActual != null)
+        {
+            NodoMatriz? nodoActual = filaActual.AccesoInterno;
+            while (nodoActual != null)
+            {
+                if (nodoActual.IdElemento.Equals(id, StringComparison.OrdinalIgnoreCase))
+                    return nodoActual;
+                nodoActual = nodoActual.Derecha;
+            }
+            filaActual = filaActual.Siguiente;
+        }
+        return null;
+    }
+
+    public string GenerarCodigoDot_Ruta(string idOrigen, string idDestino)
+    {
+        NodoMatriz? origen = BuscarPorId(idOrigen);
+        NodoMatriz? destino = BuscarPorId(idDestino);
+        
+        System.Collections.Generic.HashSet<string> aristasVerdes = new System.Collections.Generic.HashSet<string>();
+
+        if (origen != null && destino != null)
+        {
+            NodoMatriz actual = origen;
+            
+            while (actual.Longitud != destino.Longitud)
+            {
+                NodoMatriz? siguiente = (destino.Longitud > actual.Longitud) ? actual.Derecha : actual.Izquierda;
+                if (siguiente == null) break;
+                
+                string cLat = actual.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string cLon = actual.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                string sLat = siguiente.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string sLon = siguiente.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                
+                aristasVerdes.Add($"node_{cLat}_{cLon}->node_{sLat}_{sLon}");
+                aristasVerdes.Add($"node_{sLat}_{sLon}->node_{cLat}_{cLon}");
+                actual = siguiente;
+            }
+
+            while (actual.Latitud != destino.Latitud)
+            {
+                NodoMatriz? siguiente = (destino.Latitud > actual.Latitud) ? actual.Abajo : actual.Arriba;
+                if (siguiente == null) break;
+                
+                string cLat = actual.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string cLon = actual.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                string sLat = siguiente.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string sLon = siguiente.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                
+                aristasVerdes.Add($"node_{cLat}_{cLon}->node_{sLat}_{sLon}");
+                aristasVerdes.Add($"node_{sLat}_{sLon}->node_{cLat}_{cLon}");
+                actual = siguiente;
+            }
+        }
+
+        return GenerarCodigoDot_MemoriaFisica(aristasVerdes);
+    }
+
+    public string GenerarCodigoDot_MemoriaFisica(System.Collections.Generic.HashSet<string>? aristasVerdes = null)
     {
         StringBuilder dot = new StringBuilder();
         dot.AppendLine("digraph G {");
@@ -247,7 +310,12 @@ public class MatrizDispersa
                         string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
                         string rLat = node.Derecha.Latitud.ToString().Replace(".", "_").Replace("-", "N");
                         string rLon = node.Derecha.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        dot.AppendLine($"    node_{currLat}_{currLon}:right -> node_{rLat}_{rLon}:left [dir=both, color=blue];");
+                        
+                        string color = (aristasVerdes != null && aristasVerdes.Contains($"node_{currLat}_{currLon}->node_{rLat}_{rLon}")) 
+                                        ? "green" : "blue";
+                        string edgeStyle = color == "green" ? "penwidth=3" : "";
+                        
+                        dot.AppendLine($"    node_{currLat}_{currLon}:right -> node_{rLat}_{rLon}:left [dir=both, color={color} {edgeStyle}];");
                     }
                     node = node.Derecha;
                 }
@@ -274,7 +342,12 @@ public class MatrizDispersa
                         string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
                         string bLat = node.Abajo.Latitud.ToString().Replace(".", "_").Replace("-", "N");
                         string bLon = node.Abajo.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        dot.AppendLine($"    node_{currLat}_{currLon}:down -> node_{bLat}_{bLon}:up [dir=both, color=red];");
+                        
+                        string color = (aristasVerdes != null && aristasVerdes.Contains($"node_{currLat}_{currLon}->node_{bLat}_{bLon}")) 
+                                        ? "green" : "red";
+                        string edgeStyle = color == "green" ? "penwidth=3" : "";
+
+                        dot.AppendLine($"    node_{currLat}_{currLon}:down -> node_{bLat}_{bLon}:up [dir=both, color={color} {edgeStyle}];");
                     }
                     node = node.Abajo;
                 }
@@ -316,3 +389,4 @@ public class MatrizDispersa
         return dot.ToString();
     }
 }
+

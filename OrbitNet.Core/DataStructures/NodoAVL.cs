@@ -1,4 +1,5 @@
-namespace OrbitNet.Core;
+using OrbitNet.Core.Models;
+namespace OrbitNet.Core.DataStructures;
 
 public class NodoAVL
 {
@@ -26,3 +27,4 @@ public class NodoAVL
         FactorEquilibrio = 0; 
     }
 }
+
