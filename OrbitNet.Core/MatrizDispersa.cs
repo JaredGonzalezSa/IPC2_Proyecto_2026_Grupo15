@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace OrbitNet.Core;
 
 public class MatrizDispersa
@@ -134,5 +136,183 @@ public class MatrizDispersa
         }
 
         return cantidad;
+    }
+
+    public string GenerarCodigoDot_MemoriaFisica()
+    {
+        StringBuilder dot = new StringBuilder();
+        dot.AppendLine("digraph G {");
+        dot.AppendLine("    rankdir=TB;");
+        dot.AppendLine("    node [fontname=\"Courier New\", fontsize=9, shape=none];");
+        dot.AppendLine("    edge [fontname=\"Courier New\", fontsize=8];");
+        dot.AppendLine("    bg [style=invisible];");
+
+        dot.AppendLine("    root [label=<");
+        dot.AppendLine("        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#EBF5FB\">");
+        dot.AppendLine("            <TR><TD COLSPAN=\"2\"><B>Raíz Matriz</B></TD></TR>");
+        dot.AppendLine("            <TR><TD PORT=\"rows\">Filas</TD><TD PORT=\"cols\">Columnas</TD></TR>");
+        dot.AppendLine("        </TABLE>");
+        dot.AppendLine("    >];");
+
+        Cabecera? rowNode = Filas.Primero;
+        while (rowNode != null)
+        {
+            string idSafe = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+            dot.AppendLine($"    row_{idSafe} [label=<");
+            dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#FADBD8\">");
+            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lat: {rowNode.Valor}</B></TD></TR>");
+            dot.AppendLine($"            <TR><TD PORT=\"next\">Sig</TD><TD PORT=\"access\">Acceso</TD></TR>");
+            dot.AppendLine($"        </TABLE>");
+            dot.AppendLine($"    >];");
+            rowNode = rowNode.Siguiente;
+        }
+
+        Cabecera? colNode = Columnas.Primero;
+        while (colNode != null)
+        {
+            string idSafe = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+            dot.AppendLine($"    col_{idSafe} [label=<");
+            dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#FCF3CF\">");
+            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lon: {colNode.Valor}</B></TD></TR>");
+            dot.AppendLine($"            <TR><TD PORT=\"next\">Sig</TD><TD PORT=\"access\">Acceso</TD></TR>");
+            dot.AppendLine($"        </TABLE>");
+            dot.AppendLine($"    >];");
+            colNode = colNode.Siguiente;
+        }
+
+        rowNode = Filas.Primero;
+        while (rowNode != null)
+        {
+            NodoMatriz? node = rowNode.AccesoInterno;
+            while (node != null)
+            {
+                string idLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string idLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                dot.AppendLine($"    node_{idLat}_{idLon} [label=<");
+                dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#D5F5E3\">");
+                dot.AppendLine($"            <TR><TD PORT=\"up\">Up</TD><TD PORT=\"down\">Down</TD></TR>");
+                dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lat: {node.Latitud}<BR/>Lon: {node.Longitud}<BR/>ID: {node.IdElemento}</B></TD></TR>");
+                dot.AppendLine($"            <TR><TD PORT=\"left\">Left</TD><TD PORT=\"right\">Right</TD></TR>");
+                dot.AppendLine($"        </TABLE>");
+                dot.AppendLine($"    >];");
+                node = node.Derecha;
+            }
+            rowNode = rowNode.Siguiente;
+        }
+
+        if (Filas.Primero != null)
+        {
+            string firstRowId = Filas.Primero.Valor.ToString().Replace(".", "_").Replace("-", "N");
+            dot.AppendLine("    root:rows -> row_" + firstRowId + ";");
+            rowNode = Filas.Primero;
+            while (rowNode.Siguiente != null)
+            {
+                string currId = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                string nextId = rowNode.Siguiente.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                dot.AppendLine($"    row_{currId}:next -> row_{nextId};");
+                rowNode = rowNode.Siguiente;
+            }
+        }
+
+        if (Columnas.Primero != null)
+        {
+            string firstColId = Columnas.Primero.Valor.ToString().Replace(".", "_").Replace("-", "N");
+            dot.AppendLine("    root:cols -> col_" + firstColId + ";");
+            colNode = Columnas.Primero;
+            while (colNode.Siguiente != null)
+            {
+                string currId = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                string nextId = colNode.Siguiente.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                dot.AppendLine($"    col_{currId}:next -> col_{nextId};");
+                colNode = colNode.Siguiente;
+            }
+        }
+
+        rowNode = Filas.Primero;
+        while (rowNode != null)
+        {
+            if (rowNode.AccesoInterno != null)
+            {
+                string rowSafeId = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                string nLat = rowNode.AccesoInterno.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string nLon = rowNode.AccesoInterno.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                dot.AppendLine($"    row_{rowSafeId}:access -> node_{nLat}_{nLon}:left;");
+                
+                NodoMatriz? node = rowNode.AccesoInterno;
+                while (node != null)
+                {
+                    if (node.Derecha != null)
+                    {
+                        string currLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string rLat = node.Derecha.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string rLon = node.Derecha.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                        dot.AppendLine($"    node_{currLat}_{currLon}:right -> node_{rLat}_{rLon}:left [dir=both, color=blue];");
+                    }
+                    node = node.Derecha;
+                }
+            }
+            rowNode = rowNode.Siguiente;
+        }
+
+        colNode = Columnas.Primero;
+        while (colNode != null)
+        {
+            if (colNode.AccesoInterno != null)
+            {
+                string colSafeId = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                string nLat = colNode.AccesoInterno.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string nLon = colNode.AccesoInterno.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                dot.AppendLine($"    col_{colSafeId}:access -> node_{nLat}_{nLon}:up;");
+                
+                NodoMatriz? node = colNode.AccesoInterno;
+                while (node != null)
+                {
+                    if (node.Abajo != null)
+                    {
+                        string currLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string bLat = node.Abajo.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                        string bLon = node.Abajo.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                        dot.AppendLine($"    node_{currLat}_{currLon}:down -> node_{bLat}_{bLon}:up [dir=both, color=red];");
+                    }
+                    node = node.Abajo;
+                }
+            }
+            colNode = colNode.Siguiente;
+        }
+
+        if (Columnas.Primero != null)
+        {
+            dot.Append("    { rank=same; root; ");
+            colNode = Columnas.Primero;
+            while (colNode != null)
+            {
+                string idSafe = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+                dot.Append($"col_{idSafe}; ");
+                colNode = colNode.Siguiente;
+            }
+            dot.AppendLine("}");
+        }
+
+        rowNode = Filas.Primero;
+        while (rowNode != null)
+        {
+            string idSafe = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
+            dot.Append($"    {{ rank=same; row_{idSafe}; ");
+            NodoMatriz? node = rowNode.AccesoInterno;
+            while (node != null)
+            {
+                string nLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
+                string nLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
+                dot.Append($"node_{nLat}_{nLon}; ");
+                node = node.Derecha;
+            }
+            dot.AppendLine("}");
+            rowNode = rowNode.Siguiente;
+        }
+
+        dot.AppendLine("}");
+        return dot.ToString();
     }
 }
