@@ -2,45 +2,45 @@ using System;
 
 namespace OrbitNet.Core
 {
-    /// <summary>
+    //
     /// Estructura de Árbol Binario de Búsqueda (ABB) que funge como Cola de Prioridad en memoria.
     /// Almacena paquetes de datos (AbbNode) y los despacha según su prioridad (1 a 5).
     /// Cumple con la restricción de no usar colecciones genéricas de .NET.
-    /// </summary>
+    //
     public class BufferMensajesAbb
     {
         // Raíz física del árbol binario en el Heap
         private AbbNode? root;
 
-        /// <summary>
+        //
         /// Constructor predeterminado de la cola de prioridad.
-        /// </summary>
+        //
         public BufferMensajesAbb()
         {
             root = null;
         }
 
-        /// <summary>
+        //
         /// Obtiene el número total de paquetes almacenados actualmente en el buffer.
-        /// </summary>
+        //
         public int Count
         {
             get { return ContarNodos(root); }
         }
 
-        /// <summary>
+        //
         /// Indica si el buffer de mensajes está vacío.
-        /// </summary>
+        //
         public bool IsEmpty
         {
             get { return root == null; }
         }
 
-        /// <summary>
+        //
         /// Inserta un nuevo paquete de datos en el árbol binario.
         /// La ordenación se basa en la prioridad: valores iguales o mayores se dirigen al subárbol derecho,
         /// y valores menores se dirigen al subárbol izquierdo.
-        /// </summary>
+        //
         /// <param name="packet">Nodo de datos a encolar.</param>
         public void Enqueue(AbbNode packet)
         {
@@ -48,9 +48,9 @@ namespace OrbitNet.Core
             root = Insertar(root, packet);
         }
 
-        /// <summary>
+        //
         /// Lógica recursiva de inserción en el ABB.
-        /// </summary>
+        //
         private AbbNode Insertar(AbbNode? actual, AbbNode nuevo)
         {
             // Caso base: Se encontró la posición de inserción disponible
@@ -73,10 +73,10 @@ namespace OrbitNet.Core
             return actual;
         }
 
-        /// <summary>
+        //
         /// Extrae y retorna el mensaje de máxima prioridad en el árbol (el nodo ubicado más a la derecha).
         /// Reestructura el árbol reconectando las ramas según las reglas estándar de eliminación de un ABB.
-        /// </summary>
+        //
         /// <returns>El nodo con la prioridad más alta extraído, o null si está vacío.</returns>
         public AbbNode? Dequeue()
         {
@@ -119,19 +119,19 @@ namespace OrbitNet.Core
             return current;
         }
 
-        /// <summary>
+        //
         /// Recorrido recursivo que cuenta la cantidad total de nodos en el árbol.
-        /// </summary>
+        //
         private int ContarNodos(AbbNode? nodo)
         {
             if (nodo == null) return 0;
             return 1 + ContarNodos(nodo.Left) + ContarNodos(nodo.Right);
         }
 
-        /// <summary>
+        //
         /// Retorna un arreglo lineal nativo de C# conteniendo los paquetes en orden prioritario descendente
         /// (de mayor a menor prioridad: 5, 4, 3, 2, 1) para despliegue interactivo en la interfaz gráfica.
-        /// </summary>
+        //
         public AbbNode[] ObtenerMensajesOrdenados()
         {
             int conteo = Count;
@@ -144,9 +144,9 @@ namespace OrbitNet.Core
             return arr;
         }
 
-        /// <summary>
+        //
         /// Lógica recursiva de recorrido in-orden inverso para poblar el arreglo nativo.
-        /// </summary>
+        //
         private void LlenarArregloInOrderInverso(AbbNode? nodo, AbbNode[] arr, ref int index)
         {
             if (nodo == null) return;

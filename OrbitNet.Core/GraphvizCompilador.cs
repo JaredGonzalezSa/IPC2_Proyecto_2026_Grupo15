@@ -4,10 +4,10 @@ using System.IO;
 
 namespace OrbitNet.Core
 {
-    /// <summary>
+    //
     /// Servicio de compilación de código DOT a formato vectorial SVG en caliente.
     /// Realiza redirección de flujos estándar y evita deadlocks de tuberías.
-    /// </summary>
+    //
     public static class GraphvizCompilador
     {
         public static string CompilarDotASvg(string dotSourceCode)

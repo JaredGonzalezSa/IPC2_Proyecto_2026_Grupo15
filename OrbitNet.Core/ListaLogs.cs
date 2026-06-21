@@ -1,8 +1,8 @@
 namespace OrbitNet.Core
 {
-    /// <summary>
+    //
     /// Lista enlazada manual para almacenar la bitácora de logs sin usar System.Collections.Generic.
-    /// </summary>
+    //
     public class ListaLogs
     {
         private NodoLog? cabeza;

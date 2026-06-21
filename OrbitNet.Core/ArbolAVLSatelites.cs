@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 
 namespace OrbitNet.Core;
 
@@ -301,5 +302,65 @@ public class ArbolAVLSatelites
         }
 
         return actual;
+    }
+
+    public string GenerarCodigoDot_MapaBuffers()
+    {
+        if (Raiz == null)
+            return "digraph G { empty [label=\"Árbol Vacío\"]; }";
+
+        StringBuilder dot = new StringBuilder();
+        dot.AppendLine("digraph G {");
+        dot.AppendLine("    node [fontname=\"Courier New\", shape=record, style=filled, fillcolor=\"#D5F5E3\"];");
+
+        GenerarNodosDot(Raiz, dot);
+        GenerarConexionesDot(Raiz, dot);
+
+        dot.AppendLine("}");
+        return dot.ToString();
+    }
+
+    private void GenerarNodosDot(NodoAVL? nodo, StringBuilder dot)
+    {
+        if (nodo == null) return;
+
+        string safeId = nodo.Datos.Id.Replace("-", "_").Replace(".", "_");
+        
+        // Obtener el número de mensajes en el buffer
+        int mensajesEncolados = nodo.Datos.Buffer != null ? nodo.Datos.Buffer.Count : 0;
+        
+        // Tabla HTML nativa de Graphviz para el reporte Unificado de Buffers
+        dot.AppendLine($"    node_{safeId} [label=<");
+        dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#D5F5E3\">");
+        dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>ID: {nodo.Datos.Id}</B></TD></TR>");
+        dot.AppendLine($"            <TR><TD>IP</TD><TD>{nodo.Datos.Ip}</TD></TR>");
+        dot.AppendLine($"            <TR><TD>Freq</TD><TD>{nodo.Datos.Frecuencia}</TD></TR>");
+        dot.AppendLine($"            <TR><TD BGCOLOR=\"#F5B7B1\">Buffer</TD><TD BGCOLOR=\"#F5B7B1\"><B>{mensajesEncolados} msn</B></TD></TR>");
+        dot.AppendLine($"            <TR><TD PORT=\"f0\">Izq</TD><TD PORT=\"f2\">Der</TD></TR>");
+        dot.AppendLine($"        </TABLE>");
+        dot.AppendLine($"    >, shape=none];");
+
+        GenerarNodosDot(nodo.Izquierdo, dot);
+        GenerarNodosDot(nodo.Derecho, dot);
+    }
+
+    private void GenerarConexionesDot(NodoAVL? nodo, StringBuilder dot)
+    {
+        if (nodo == null) return;
+        string safeId = nodo.Datos.Id.Replace("-", "_").Replace(".", "_");
+
+        if (nodo.Izquierdo != null)
+        {
+            string leftId = nodo.Izquierdo.Datos.Id.Replace("-", "_").Replace(".", "_");
+            dot.AppendLine($"    node_{safeId}:f0 -> node_{leftId}:f1;");
+            GenerarConexionesDot(nodo.Izquierdo, dot);
+        }
+
+        if (nodo.Derecho != null)
+        {
+            string rightId = nodo.Derecho.Datos.Id.Replace("-", "_").Replace(".", "_");
+            dot.AppendLine($"    node_{safeId}:f2 -> node_{rightId}:f1;");
+            GenerarConexionesDot(nodo.Derecho, dot);
+        }
     }
 }
