@@ -14,6 +14,9 @@ namespace OrbitNet.Core
         public string UltimoCodigoError { get; private set; }
         public string UltimoDetalleError { get; private set; }
 
+        // Consola de Auditoria
+        public ListaLogs ConsolaAuditoria { get; private set; }
+
         //Estructura de datos  
         public ArbolAVLSatelites CatalogoSatelites { get; private set; }
         public MatrizDispersa EspacioFisico { get; private set; }
@@ -24,6 +27,8 @@ namespace OrbitNet.Core
             SatelitesEcuatorialesCargados = new ListaSatelites();
             SatelitesPolaresCargados = new ListaSatelites();
             AntenasCargadas = new ListaAntenas();
+            
+            ConsolaAuditoria = new ListaLogs();
             
             UltimoCodigoError = string.Empty;
             UltimoDetalleError = string.Empty;
@@ -38,6 +43,7 @@ namespace OrbitNet.Core
             // Resetea las estructuras principales, previniendo leaks de memoria
             CatalogoSatelites = new ArbolAVLSatelites();
             EspacioFisico = new MatrizDispersa();
+            ConsolaAuditoria.Limpiar();
         }
 
         public bool EjecutarCargaMasiva(string xmlData)
@@ -137,6 +143,7 @@ namespace OrbitNet.Core
         {
             UltimoCodigoError = codigo;
             UltimoDetalleError = detalle;
+            ConsolaAuditoria.Registrar("ERROR", $"[{codigo}] {detalle}");
         }
 
         private void LimpiarError()
