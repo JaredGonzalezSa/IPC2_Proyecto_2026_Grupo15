@@ -20,6 +20,7 @@ namespace OrbitNet.Core
         //Estructura de datos  
         public ArbolAVLSatelites CatalogoSatelites { get; private set; }
         public MatrizDispersa EspacioFisico { get; private set; }
+        public BufferMensajesAbb BufferRelay { get; private set; }
 
         public MotorSimulador()
         {
@@ -36,6 +37,7 @@ namespace OrbitNet.Core
             // Inicialización de las estructuas  
             CatalogoSatelites = new ArbolAVLSatelites();
             EspacioFisico = new MatrizDispersa();
+            BufferRelay = new BufferMensajesAbb();
         }
 
         public void LimpiarEstructuras()
@@ -43,6 +45,7 @@ namespace OrbitNet.Core
             // Resetea las estructuras principales, previniendo leaks de memoria
             CatalogoSatelites = new ArbolAVLSatelites();
             EspacioFisico = new MatrizDispersa();
+            BufferRelay = new BufferMensajesAbb();
             ConsolaAuditoria.Limpiar();
         }
 
@@ -309,5 +312,50 @@ namespace OrbitNet.Core
 
             return true;
         }
+        public bool RecibirMensajeRelay(
+        string codigoHex,
+        string emisorId,
+        string destinoIp,
+        int prioridad,
+        string contenido)
+        {
+            if (string.IsNullOrWhiteSpace(codigoHex))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(emisorId))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(destinoIp))
+            {
+                return false;
+            }
+
+            if (prioridad < 1 || prioridad > 5)
+            {
+                return false;
+            }
+
+            AbbNode paquete = new AbbNode(
+                codigoHex,
+                emisorId,
+                destinoIp,
+                prioridad,
+                contenido
+            );
+
+            BufferRelay.Enqueue(paquete);
+
+            ConsolaAuditoria.Registrar(
+                "INFO",
+                $"Mensaje relay recibido desde {emisorId} hacia {destinoIp} con prioridad {prioridad}."
+            );
+
+            return true;
+        }
     }
 }
+

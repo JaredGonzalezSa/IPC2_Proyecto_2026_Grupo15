@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using OrbitNet.Core;
 using OrbitNet.Web.Models;
+using OrbitNet.Web.Security;
 
 namespace OrbitNet.Web.Controllers;
 
@@ -114,5 +115,42 @@ public class SpaceController : ControllerBase
         }
 
         return Ok(respuesta);
+    }
+    [HttpPost("/api/v1/relay")]
+    [BasicAuthorize]
+    public IActionResult RecibirRelay([FromBody] RelayMessageRequest? request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "El cuerpo JSON del mensaje relay está vacío."
+            });
+        }
+
+        bool recibido = _motor.RecibirMensajeRelay(
+            request.CodigoHex,
+            request.EmisorId,
+            request.DestinoIp,
+            request.Prioridad,
+            request.Contenido
+        );
+
+        if (!recibido)
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "El paquete relay contiene datos inválidos."
+            });
+        }
+
+        return Created("/api/v1/relay", new
+        {
+            status = "Routed",
+            message = "Mensaje recibido y encolado correctamente en el buffer relay de la constelación.",
+            buffer_count = _motor.BufferRelay.Count
+        });
     }
 }
