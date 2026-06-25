@@ -38,6 +38,7 @@ namespace OrbitNet.Core
             CatalogoSatelites = new ArbolAVLSatelites();
             EspacioFisico = new MatrizDispersa();
             BufferRelay = new BufferMensajesAbb();
+            Enrutador = new EnrutadorOrtogonal();
         }
 
         public void LimpiarEstructuras()
@@ -108,6 +109,42 @@ namespace OrbitNet.Core
 
         // Ruta activa para destaque visual en el diagrama de la matriz
         public NodoMatriz[]? RutaActiva { get; set; }
+
+        // Enrutador ortogonal (DFS) para calcular rutas en la matriz
+        public EnrutadorOrtogonal Enrutador { get; private set; }
+
+        /// <summary>
+        /// Calcula la ruta entre dos nodos de la Matriz Dispersa usando DFS ortogonal.
+        /// Almacena el resultado en RutaActiva para visualización.
+        /// </summary>
+        public NodoMatriz[] TrazarRuta(string origenId, string destinoId)
+        {
+            NodoMatriz[] ruta = Enrutador.CalcularRuta(EspacioFisico, origenId, destinoId);
+            RutaActiva = ruta.Length > 0 ? ruta : null;
+
+            if (ruta.Length > 0)
+            {
+                ConsolaAuditoria.Registrar("INFO",
+                    $"Ruta trazada: {origenId} → {destinoId} ({ruta.Length} saltos).");
+            }
+            else
+            {
+                ConsolaAuditoria.Registrar("WARN",
+                    $"No se encontró ruta entre {origenId} y {destinoId}.");
+            }
+
+            return ruta;
+        }
+
+        /// <summary>
+        /// Limpia la ruta activa actual.
+        /// </summary>
+        public void LimpiarRuta()
+        {
+            RutaActiva = null;
+            ConsolaAuditoria.Registrar("INFO", "Ruta activa limpiada.");
+        }
+
 
         //Dispersion de datos 
         private void CargarEnEstructuras()

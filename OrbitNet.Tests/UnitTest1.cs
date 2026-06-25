@@ -308,4 +308,84 @@ public class UnitTest1
         Assert.Null(matriz.Filas.Primero);
         Assert.Null(matriz.Columnas.Primero);
     }
+
+    // ==========================================
+    //  Tests de EnrutadorOrtogonal (TKT-007)
+    // ==========================================
+
+    [Fact]
+    public void EnrutadorOrtogonal_RutaLinealHorizontal_EncuentraRutaCorrecta()
+    {
+        // Arreglo: 3 nodos en la misma fila (row=0): col=1, col=2, col=3
+        MatrizDispersa matriz = new MatrizDispersa();
+        matriz.Insertar(0, 1, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(0, 2, "B", "Nodo B", "10.0.0.2");
+        matriz.Insertar(0, 3, "C", "Nodo C", "10.0.0.3");
+
+        EnrutadorOrtogonal enrutador = new EnrutadorOrtogonal();
+
+        NodoMatriz[] ruta = enrutador.CalcularRuta(matriz, "A", "C");
+
+        Assert.Equal(3, ruta.Length);
+        Assert.Equal("A", ruta[0].Id);
+        Assert.Equal("C", ruta[ruta.Length - 1].Id);
+    }
+
+    [Fact]
+    public void EnrutadorOrtogonal_RutaEnL_EncuentraRuta()
+    {
+        // Arreglo en forma de L:
+        // (0,0)A → (0,1)B
+        //                ↓
+        //           (1,1)C
+        MatrizDispersa matriz = new MatrizDispersa();
+        matriz.Insertar(0, 0, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(0, 1, "B", "Nodo B", "10.0.0.2");
+        matriz.Insertar(1, 1, "C", "Nodo C", "10.0.0.3");
+
+        EnrutadorOrtogonal enrutador = new EnrutadorOrtogonal();
+
+        NodoMatriz[] ruta = enrutador.CalcularRuta(matriz, "A", "C");
+
+        Assert.True(ruta.Length >= 2);
+        Assert.Equal("A", ruta[0].Id);
+        Assert.Equal("C", ruta[ruta.Length - 1].Id);
+    }
+
+    [Fact]
+    public void EnrutadorOrtogonal_NodosDesconectados_RetornaArregloVacio()
+    {
+        // Dos nodos sin conexión ortogonal (distintas filas y columnas, sin puente)
+        MatrizDispersa matriz = new MatrizDispersa();
+        matriz.Insertar(0, 0, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(5, 5, "B", "Nodo B", "10.0.0.2");
+
+        EnrutadorOrtogonal enrutador = new EnrutadorOrtogonal();
+
+        NodoMatriz[] ruta = enrutador.CalcularRuta(matriz, "A", "B");
+
+        Assert.Empty(ruta);
+    }
+
+    [Fact]
+    public void MotorSimulador_TrazarRuta_AlmacenaRutaActiva()
+    {
+        // Verificar que MotorSimulador.TrazarRuta almacena la ruta y registra log
+        MatrizDispersa matriz = new MatrizDispersa();
+        matriz.Insertar(0, 1, "X", "Nodo X", "10.0.0.1");
+        matriz.Insertar(0, 2, "Y", "Nodo Y", "10.0.0.2");
+
+        MotorSimulador motor = new MotorSimulador();
+        // Inyectar la matriz manualmente para el test
+        // Usamos reflexión ligera: acceder al campo directamente no se puede por private set
+        // Así que insertamos directamente en el espacio físico del motor
+        motor.EspacioFisico.Insertar(0, 1, "X", "Nodo X", "10.0.0.1");
+        motor.EspacioFisico.Insertar(0, 2, "Y", "Nodo Y", "10.0.0.2");
+
+        NodoMatriz[] ruta = motor.TrazarRuta("X", "Y");
+
+        Assert.NotNull(ruta);
+        Assert.Equal(2, ruta.Length);
+        Assert.NotNull(motor.RutaActiva);
+    }
 }
