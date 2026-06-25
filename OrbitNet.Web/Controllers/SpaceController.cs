@@ -107,16 +107,18 @@ public class SpaceController : ControllerBase
     [HttpGet("map")]
     public IActionResult ObtenerMapa()
     {
-        NodoMatriz[] nodos = _motor.EspacioFisico.ObtenerNodos();
+        NodoMatriz[] nodos = _motor.EspacioFisico.ObtenerTodosLosNodos();
         MapNodeResponse[] respuesta = new MapNodeResponse[nodos.Length];
 
         for (int i = 0; i < nodos.Length; i++)
         {
             respuesta[i] = new MapNodeResponse
             {
-                Id = nodos[i].IdElemento,
-                Latitud = nodos[i].Latitud,
-                Longitud = nodos[i].Longitud
+                Id = nodos[i].Id,
+                Nombre = nodos[i].Nombre,
+                IpAddress = nodos[i].IpAddress,
+                Row = nodos[i].Row,
+                Col = nodos[i].Col
             };
         }
 

@@ -106,20 +106,39 @@ namespace OrbitNet.Core
             return true;
         }
 
+        // Ruta activa para destaque visual en el diagrama de la matriz
+        public NodoMatriz[]? RutaActiva { get; set; }
+
         //Dispersion de datos 
         private void CargarEnEstructuras()
         {
             LimpiarEstructuras(); // Purgamos TDAs antes de llenarlos
 
-            // Llenar el Catálogo (Árbol AVL) con los satélites Ecuatoriales
+            // 1. Llenar el Catálogo (Árbol AVL) y la Matriz con satélites Ecuatoriales
+            //    Ecuatoriales van a Fila = 0, Columna = últimos 4 dígitos del ID
             NodoSatelite? actualEcu = SatelitesEcuatorialesCargados.Primero;
             while (actualEcu != null)
             {
                 CatalogoSatelites.Insertar(actualEcu.Datos);
+
+                // Derivar columna del ID (ej: SAT-ECU-0001 -> columna 1)
+                int columna = 0;
+                string idStr = actualEcu.Datos.Id;
+                if (idStr.Length >= 4)
+                {
+                    int.TryParse(idStr.Substring(idStr.Length - 4), out columna);
+                }
+
+                EspacioFisico.Insertar(
+                    0, columna,
+                    actualEcu.Datos.Id,
+                    actualEcu.Datos.Nombre,
+                    actualEcu.Datos.Ip);
+
                 actualEcu = actualEcu.Siguiente;
             }
 
-            // Llenar el Catálogo con los satélites Polares
+            // 2. Llenar el Catálogo con los satélites Polares
             NodoSatelite? actualPol = SatelitesPolaresCargados.Primero;
             while (actualPol != null)
             {
@@ -127,7 +146,8 @@ namespace OrbitNet.Core
                 actualPol = actualPol.Siguiente;
             }
 
-            //  Llenar el Espacio Físico (Matriz Dispersa) con las Antenas Terrestres
+            // 3. Llenar el Espacio Físico (Matriz Dispersa) con las Antenas Terrestres
+            //    Fila = Round(Latitud), Columna = Round(Longitud)
             NodoAntena? actualAnt = AntenasCargadas.Primero;
             while (actualAnt != null)
             {
@@ -136,7 +156,14 @@ namespace OrbitNet.Core
                     double.TryParse(coords[0], CultureInfo.InvariantCulture, out double lat) && 
                     double.TryParse(coords[1], CultureInfo.InvariantCulture, out double lon))
                 {
-                    EspacioFisico.Insertar(actualAnt.Datos.Id, lat, lon);
+                    int fila = (int)Math.Round(lat);
+                    int columna = (int)Math.Round(lon);
+
+                    EspacioFisico.Insertar(
+                        fila, columna,
+                        actualAnt.Datos.Id,
+                        actualAnt.Datos.Nombre,
+                        actualAnt.Datos.IpNodo);
                 }
                 actualAnt = actualAnt.Siguiente;
             }
