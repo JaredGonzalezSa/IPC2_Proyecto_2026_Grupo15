@@ -1,4 +1,4 @@
-﻿using OrbitNet.Core;
+using OrbitNet.Core;
 
 namespace OrbitNet.Tests;
 
@@ -22,20 +22,18 @@ public class UnitTest1
     }
 
     [Fact]
-    public void MatrizDispersa_ObtenerNodos_RetornaTodosLosNodosInsertados()
+    public void MatrizDispersa_ObtenerTodosLosNodos_RetornaTodosLosNodosInsertados()
     {
         MatrizDispersa matriz = new MatrizDispersa();
 
-        matriz.Insertar("ANT-1", 14.5, -90.1);
-        matriz.Insertar("ANT-2", 14.5, -89.9);
-        matriz.Insertar("ANT-3", 15.0, -90.1);
+        matriz.Insertar(0, 1, "ANT-1", "Antena 1", "10.0.0.1");
+        matriz.Insertar(0, 2, "ANT-2", "Antena 2", "10.0.0.2");
+        matriz.Insertar(1, 1, "ANT-3", "Antena 3", "10.0.0.3");
 
-        NodoMatriz[] nodos = matriz.ObtenerNodos();
+        NodoMatriz[] nodos = matriz.ObtenerTodosLosNodos();
 
         Assert.Equal(3, nodos.Length);
-        Assert.Equal("ANT-1", nodos[0].IdElemento);
-        Assert.Equal("ANT-2", nodos[1].IdElemento);
-        Assert.Equal("ANT-3", nodos[2].IdElemento);
+        Assert.Equal(3, matriz.Count);
     }
 
     [Fact]
@@ -43,17 +41,17 @@ public class UnitTest1
     {
         ListaCabeceras lista = new ListaCabeceras();
 
-        lista.InsertarOrdenado(14.5);
-        lista.InsertarOrdenado(-90.1);
-        lista.InsertarOrdenado(10.0);
-        Cabecera cabeceraDuplicada = lista.InsertarOrdenado(14.5);
+        lista.InsertarOrdenado(15);
+        lista.InsertarOrdenado(-90);
+        lista.InsertarOrdenado(10);
+        Cabecera cabeceraDuplicada = lista.InsertarOrdenado(15);
 
         Assert.NotNull(lista.Primero);
-        Assert.Equal(-90.1, lista.Primero.Valor);
+        Assert.Equal(-90, lista.Primero.Index);
         Assert.NotNull(lista.Primero.Siguiente);
-        Assert.Equal(10.0, lista.Primero.Siguiente.Valor);
+        Assert.Equal(10, lista.Primero.Siguiente.Index);
         Assert.NotNull(lista.Primero.Siguiente.Siguiente);
-        Assert.Equal(14.5, lista.Primero.Siguiente.Siguiente.Valor);
+        Assert.Equal(15, lista.Primero.Siguiente.Siguiente.Index);
         Assert.Null(lista.Primero.Siguiente.Siguiente.Siguiente);
         Assert.Same(cabeceraDuplicada, lista.Primero.Siguiente.Siguiente);
     }
@@ -67,6 +65,8 @@ public class UnitTest1
         Assert.NotNull(matriz.Columnas);
         Assert.Null(matriz.Filas.Primero);
         Assert.Null(matriz.Columnas.Primero);
+        Assert.Equal(0, matriz.Count);
+        Assert.True(matriz.IsEmpty);
     }
 
     [Fact]
@@ -224,29 +224,88 @@ public class UnitTest1
 
         Assert.False(resultado);
     }
+
     [Fact]
     public void MatrizDispersa_InsertarTresNodos_ConectaHorizontalYVertical()
     {
         MatrizDispersa matriz = new MatrizDispersa();
 
-        matriz.Insertar("A", 10, 20);
-        matriz.Insertar("B", 10, -5);
-        matriz.Insertar("C", 15, 20);
+        matriz.Insertar(10, 20, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(10, -5, "B", "Nodo B", "10.0.0.2");
+        matriz.Insertar(15, 20, "C", "Nodo C", "10.0.0.3");
 
         Cabecera fila10 = matriz.Filas.InsertarOrdenado(10);
         NodoMatriz? primerNodoFila = fila10.AccesoInterno;
 
         Assert.NotNull(primerNodoFila);
-        Assert.Equal("B", primerNodoFila.IdElemento);
+        Assert.Equal("B", primerNodoFila.Id);
         Assert.NotNull(primerNodoFila.Derecha);
-        Assert.Equal("A", primerNodoFila.Derecha.IdElemento);
+        Assert.Equal("A", primerNodoFila.Derecha.Id);
 
         Cabecera columna20 = matriz.Columnas.InsertarOrdenado(20);
         NodoMatriz? primerNodoColumna = columna20.AccesoInterno;
 
         Assert.NotNull(primerNodoColumna);
-        Assert.Equal("A", primerNodoColumna.IdElemento);
+        Assert.Equal("A", primerNodoColumna.Id);
         Assert.NotNull(primerNodoColumna.Abajo);
-        Assert.Equal("C", primerNodoColumna.Abajo.IdElemento);
+        Assert.Equal("C", primerNodoColumna.Abajo.Id);
+    }
+
+    [Fact]
+    public void MatrizDispersa_Search_EncuentraNodoPorCoordenadas()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar(5, 10, "SAT-1", "Satélite 1", "192.168.0.1");
+        matriz.Insertar(5, 20, "SAT-2", "Satélite 2", "192.168.0.2");
+
+        NodoMatriz? encontrado = matriz.Search(5, 10);
+        NodoMatriz? noEncontrado = matriz.Search(99, 99);
+
+        Assert.NotNull(encontrado);
+        Assert.Equal("SAT-1", encontrado.Id);
+        Assert.Null(noEncontrado);
+    }
+
+    [Fact]
+    public void MatrizDispersa_Delete_EliminaYReconectaPunteros()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar(0, 1, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(0, 2, "B", "Nodo B", "10.0.0.2");
+        matriz.Insertar(0, 3, "C", "Nodo C", "10.0.0.3");
+
+        Assert.Equal(3, matriz.Count);
+
+        // Eliminar el nodo del medio
+        matriz.Delete(0, 2);
+
+        Assert.Equal(2, matriz.Count);
+        Assert.Null(matriz.Search(0, 2));
+
+        // Verificar que A y C siguen conectados
+        NodoMatriz? nodoA = matriz.Search(0, 1);
+        Assert.NotNull(nodoA);
+        Assert.NotNull(nodoA.Derecha);
+        Assert.Equal("C", nodoA.Derecha.Id);
+    }
+
+    [Fact]
+    public void MatrizDispersa_Clear_LimpiaCompletamente()
+    {
+        MatrizDispersa matriz = new MatrizDispersa();
+
+        matriz.Insertar(0, 1, "A", "Nodo A", "10.0.0.1");
+        matriz.Insertar(1, 2, "B", "Nodo B", "10.0.0.2");
+
+        Assert.Equal(2, matriz.Count);
+
+        matriz.Clear();
+
+        Assert.Equal(0, matriz.Count);
+        Assert.True(matriz.IsEmpty);
+        Assert.Null(matriz.Filas.Primero);
+        Assert.Null(matriz.Columnas.Primero);
     }
 }

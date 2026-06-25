@@ -2,52 +2,63 @@ using System.Text;
 
 namespace OrbitNet.Core;
 
+/// <summary>
+/// TDA Matriz Dispersa Ortogonal Bidireccional.
+/// Almacena nodos de satélites y antenas en coordenadas enteras (Row, Col).
+/// No utiliza System.Collections.Generic.
+/// </summary>
 public class MatrizDispersa
 {
     public ListaCabeceras Filas { get; set; }
     public ListaCabeceras Columnas { get; set; }
 
+    private int conteoNodos;
+
+    public int Count => conteoNodos;
+    public bool IsEmpty => conteoNodos == 0;
+
     public MatrizDispersa()
     {
         Filas = new ListaCabeceras();
         Columnas = new ListaCabeceras();
+        conteoNodos = 0;
     }
 
-    public void Insertar(string id, double latitud, double longitud)
+    /// <summary>
+    /// Purga completamente la matriz dispersa y resetea el conteo de nodos.
+    /// </summary>
+    public void Clear()
     {
-        Cabecera fila = Filas.InsertarOrdenado(latitud);
-        Cabecera columna = Columnas.InsertarOrdenado(longitud);
+        Filas = new ListaCabeceras();
+        Columnas = new ListaCabeceras();
+        conteoNodos = 0;
+    }
 
-        NodoMatriz nuevoNodo = new NodoMatriz();
-        nuevoNodo.IdElemento = id;
-        nuevoNodo.Latitud = latitud;
-        nuevoNodo.Longitud = longitud;
+    // ==========================================
+    //  INSERCIÓN
+    // ==========================================
+
+    /// <summary>
+    /// Inserta un nuevo nodo en la posición (row, col) con los datos proporcionados.
+    /// Lanza excepción si ya existe un nodo en esas coordenadas.
+    /// </summary>
+    public void Insertar(int row, int col, string id, string nombre, string ipAddress)
+    {
+        if (Search(row, col) != null)
+        {
+            throw new InvalidOperationException(
+                $"Colisión detectada: ya existe un nodo en las coordenadas ({row}, {col}).");
+        }
+
+        NodoMatriz nuevoNodo = new NodoMatriz(row, col, id, nombre, ipAddress);
+
+        Cabecera fila = Filas.InsertarOrdenado(row);
+        Cabecera columna = Columnas.InsertarOrdenado(col);
 
         InsertarEnFila(fila, nuevoNodo);
         InsertarEnColumna(columna, nuevoNodo);
-    }
 
-    public NodoMatriz[] ObtenerNodos()
-    {
-        int cantidad = ContarNodos();
-        NodoMatriz[] nodos = new NodoMatriz[cantidad];
-        int indice = 0;
-
-        Cabecera? filaActual = Filas.Primero;
-        while (filaActual != null)
-        {
-            NodoMatriz? nodoActual = filaActual.AccesoInterno;
-            while (nodoActual != null)
-            {
-                nodos[indice] = nodoActual;
-                indice++;
-                nodoActual = nodoActual.Derecha;
-            }
-
-            filaActual = filaActual.Siguiente;
-        }
-
-        return nodos;
+        conteoNodos++;
     }
 
     private void InsertarEnFila(Cabecera fila, NodoMatriz nuevoNodo)
@@ -60,7 +71,8 @@ public class MatrizDispersa
 
         NodoMatriz actual = fila.AccesoInterno;
 
-        if (nuevoNodo.Longitud < actual.Longitud)
+        // Insertar al inicio de la fila si la columna es menor
+        if (nuevoNodo.Col < actual.Col)
         {
             nuevoNodo.Derecha = actual;
             actual.Izquierda = nuevoNodo;
@@ -68,11 +80,13 @@ public class MatrizDispersa
             return;
         }
 
-        while (actual.Derecha != null && actual.Derecha.Longitud < nuevoNodo.Longitud)
+        // Avanzar hasta encontrar la posición correcta
+        while (actual.Derecha != null && actual.Derecha.Col < nuevoNodo.Col)
         {
             actual = actual.Derecha;
         }
 
+        // Insertar en medio o al final
         nuevoNodo.Derecha = actual.Derecha;
         nuevoNodo.Izquierda = actual;
 
@@ -83,61 +97,70 @@ public class MatrizDispersa
 
         actual.Derecha = nuevoNodo;
     }
+
     private void InsertarEnColumna(Cabecera columna, NodoMatriz nuevoNodo)
-{
-    if (columna.AccesoInterno == null)
     {
-        columna.AccesoInterno = nuevoNodo;
-        return;
-    }
-
-    NodoMatriz actual = columna.AccesoInterno;
-
-    if (nuevoNodo.Latitud < actual.Latitud)
-    {
-        nuevoNodo.Abajo = actual;
-        actual.Arriba = nuevoNodo;
-        columna.AccesoInterno = nuevoNodo;
-        return;
-    }
-
-    while (actual.Abajo != null &&
-           actual.Abajo.Latitud < nuevoNodo.Latitud)
-    {
-        actual = actual.Abajo;
-    }
-
-    nuevoNodo.Abajo = actual.Abajo;
-    nuevoNodo.Arriba = actual;
-
-    if (actual.Abajo != null)
-    {
-        actual.Abajo.Arriba = nuevoNodo;
-    }
-
-    actual.Abajo = nuevoNodo;
-}
-
-    private int ContarNodos()
-    {
-        int cantidad = 0;
-        Cabecera? filaActual = Filas.Primero;
-
-        while (filaActual != null)
+        if (columna.AccesoInterno == null)
         {
-            NodoMatriz? nodoActual = filaActual.AccesoInterno;
-            while (nodoActual != null)
-            {
-                cantidad++;
-                nodoActual = nodoActual.Derecha;
-            }
-
-            filaActual = filaActual.Siguiente;
+            columna.AccesoInterno = nuevoNodo;
+            return;
         }
 
-        return cantidad;
+        NodoMatriz actual = columna.AccesoInterno;
+
+        // Insertar al inicio de la columna si la fila es menor
+        if (nuevoNodo.Row < actual.Row)
+        {
+            nuevoNodo.Abajo = actual;
+            actual.Arriba = nuevoNodo;
+            columna.AccesoInterno = nuevoNodo;
+            return;
+        }
+
+        // Avanzar hasta encontrar la posición correcta
+        while (actual.Abajo != null && actual.Abajo.Row < nuevoNodo.Row)
+        {
+            actual = actual.Abajo;
+        }
+
+        // Insertar en medio o al final
+        nuevoNodo.Abajo = actual.Abajo;
+        nuevoNodo.Arriba = actual;
+
+        if (actual.Abajo != null)
+        {
+            actual.Abajo.Arriba = nuevoNodo;
+        }
+
+        actual.Abajo = nuevoNodo;
     }
 
+    // ==========================================
+    //  BÚSQUEDA
+    // ==========================================
+
+    /// <summary>
+    /// Busca un nodo por coordenadas exactas (row, col).
+    /// Retorna null si no existe.
+    /// </summary>
+    public NodoMatriz? Search(int row, int col)
+    {
+        Cabecera? filaCabecera = Filas.Buscar(row);
+        if (filaCabecera == null) return null;
+
+        NodoMatriz? actual = filaCabecera.AccesoInterno;
+        while (actual != null)
+        {
+            if (actual.Col == col) return actual;
+            actual = actual.Derecha;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Busca un nodo por su identificador (case-insensitive).
+    /// Recorrido lineal por todas las filas.
+    /// </summary>
     public NodoMatriz? BuscarPorId(string id)
     {
         Cabecera? filaActual = Filas.Primero;
@@ -146,7 +169,7 @@ public class MatrizDispersa
             NodoMatriz? nodoActual = filaActual.AccesoInterno;
             while (nodoActual != null)
             {
-                if (nodoActual.IdElemento.Equals(id, StringComparison.OrdinalIgnoreCase))
+                if (nodoActual.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
                     return nodoActual;
                 nodoActual = nodoActual.Derecha;
             }
@@ -155,52 +178,146 @@ public class MatrizDispersa
         return null;
     }
 
-    public string GenerarCodigoDot_Ruta(string idOrigen, string idDestino)
+    // ==========================================
+    //  ELIMINACIÓN
+    // ==========================================
+
+    /// <summary>
+    /// Elimina el nodo en la posición (row, col) y reconecta los punteros vecinos.
+    /// Limpia cabeceras vacías automáticamente.
+    /// </summary>
+    public void Delete(int row, int col)
     {
-        NodoMatriz? origen = BuscarPorId(idOrigen);
-        NodoMatriz? destino = BuscarPorId(idDestino);
-        
-        System.Collections.Generic.HashSet<string> aristasVerdes = new System.Collections.Generic.HashSet<string>();
+        Cabecera? filaCabecera = Filas.Buscar(row);
+        Cabecera? colCabecera = Columnas.Buscar(col);
 
-        if (origen != null && destino != null)
+        if (filaCabecera == null || colCabecera == null) return;
+
+        NodoMatriz? target = Search(row, col);
+        if (target == null) return;
+
+        // 1. Desconectar horizontalmente (fila)
+        if (filaCabecera.AccesoInterno == target)
         {
-            NodoMatriz actual = origen;
-            
-            while (actual.Longitud != destino.Longitud)
+            filaCabecera.AccesoInterno = target.Derecha;
+            if (filaCabecera.AccesoInterno != null)
             {
-                NodoMatriz? siguiente = (destino.Longitud > actual.Longitud) ? actual.Derecha : actual.Izquierda;
-                if (siguiente == null) break;
-                
-                string cLat = actual.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string cLon = actual.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                string sLat = siguiente.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string sLon = siguiente.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                
-                aristasVerdes.Add($"node_{cLat}_{cLon}->node_{sLat}_{sLon}");
-                aristasVerdes.Add($"node_{sLat}_{sLon}->node_{cLat}_{cLon}");
-                actual = siguiente;
+                filaCabecera.AccesoInterno.Izquierda = null;
             }
-
-            while (actual.Latitud != destino.Latitud)
+        }
+        else
+        {
+            if (target.Izquierda != null)
             {
-                NodoMatriz? siguiente = (destino.Latitud > actual.Latitud) ? actual.Abajo : actual.Arriba;
-                if (siguiente == null) break;
-                
-                string cLat = actual.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string cLon = actual.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                string sLat = siguiente.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string sLon = siguiente.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                
-                aristasVerdes.Add($"node_{cLat}_{cLon}->node_{sLat}_{sLon}");
-                aristasVerdes.Add($"node_{sLat}_{sLon}->node_{cLat}_{cLon}");
-                actual = siguiente;
+                target.Izquierda.Derecha = target.Derecha;
+            }
+            if (target.Derecha != null)
+            {
+                target.Derecha.Izquierda = target.Izquierda;
             }
         }
 
-        return GenerarCodigoDot_MemoriaFisica(aristasVerdes);
+        // 2. Desconectar verticalmente (columna)
+        if (colCabecera.AccesoInterno == target)
+        {
+            colCabecera.AccesoInterno = target.Abajo;
+            if (colCabecera.AccesoInterno != null)
+            {
+                colCabecera.AccesoInterno.Arriba = null;
+            }
+        }
+        else
+        {
+            if (target.Arriba != null)
+            {
+                target.Arriba.Abajo = target.Abajo;
+            }
+            if (target.Abajo != null)
+            {
+                target.Abajo.Arriba = target.Arriba;
+            }
+        }
+
+        // 3. Limpiar cabeceras vacías
+        if (filaCabecera.AccesoInterno == null)
+        {
+            Filas.Eliminar(filaCabecera);
+        }
+        if (colCabecera.AccesoInterno == null)
+        {
+            Columnas.Eliminar(colCabecera);
+        }
+
+        conteoNodos--;
     }
 
-    public string GenerarCodigoDot_MemoriaFisica(System.Collections.Generic.HashSet<string>? aristasVerdes = null)
+    // ==========================================
+    //  EXPORTACIÓN (Arreglos Nativos)
+    // ==========================================
+
+    /// <summary>
+    /// Retorna un arreglo nativo con todos los nodos de datos, recorriendo fila por fila.
+    /// </summary>
+    public NodoMatriz[] ObtenerTodosLosNodos()
+    {
+        NodoMatriz[] arr = new NodoMatriz[conteoNodos];
+        int idx = 0;
+        Cabecera? rowHeader = Filas.Primero;
+        while (rowHeader != null)
+        {
+            NodoMatriz? current = rowHeader.AccesoInterno;
+            while (current != null)
+            {
+                if (idx < conteoNodos)
+                {
+                    arr[idx++] = current;
+                }
+                current = current.Derecha;
+            }
+            rowHeader = rowHeader.Siguiente;
+        }
+        return arr;
+    }
+
+    // ==========================================
+    //  GENERACIÓN DOT (Graphviz)
+    // ==========================================
+
+    /// <summary>
+    /// Helper: verifica si un nodo está en la ruta activa.
+    /// </summary>
+    private bool EstaEnRuta(NodoMatriz nodo, NodoMatriz[]? ruta)
+    {
+        if (ruta == null) return false;
+        for (int i = 0; i < ruta.Length; i++)
+        {
+            if (ruta[i] == nodo) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Helper: verifica si la arista entre dos nodos forma parte de la ruta.
+    /// </summary>
+    private bool EsBordeDeRuta(NodoMatriz n1, NodoMatriz n2, NodoMatriz[]? ruta)
+    {
+        if (ruta == null) return false;
+        for (int i = 0; i < ruta.Length - 1; i++)
+        {
+            if ((ruta[i] == n1 && ruta[i + 1] == n2) ||
+                (ruta[i] == n2 && ruta[i + 1] == n1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Genera código DOT para Graphviz representando la memoria física de la matriz.
+    /// Opcionalmente recibe una ruta activa para resaltar nodos y aristas en verde.
+    /// </summary>
+    public string GenerarCodigoDot_MemoriaFisica(NodoMatriz[]? ruta = null)
     {
         StringBuilder dot = new StringBuilder();
         dot.AppendLine("digraph G {");
@@ -209,6 +326,7 @@ public class MatrizDispersa
         dot.AppendLine("    edge [fontname=\"Courier New\", fontsize=8];");
         dot.AppendLine("    bg [style=invisible];");
 
+        // Nodo raíz
         dot.AppendLine("    root [label=<");
         dot.AppendLine("        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#EBF5FB\">");
         dot.AppendLine("            <TR><TD COLSPAN=\"2\"><B>Raíz Matriz</B></TD></TR>");
@@ -216,44 +334,44 @@ public class MatrizDispersa
         dot.AppendLine("        </TABLE>");
         dot.AppendLine("    >];");
 
+        // 1. Declarar Cabeceras de Filas
         Cabecera? rowNode = Filas.Primero;
         while (rowNode != null)
         {
-            string idSafe = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-            dot.AppendLine($"    row_{idSafe} [label=<");
+            dot.AppendLine($"    row_{rowNode.Index} [label=<");
             dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#FADBD8\">");
-            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lat: {rowNode.Valor}</B></TD></TR>");
+            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Fila: {rowNode.Index}</B></TD></TR>");
             dot.AppendLine($"            <TR><TD PORT=\"next\">Sig</TD><TD PORT=\"access\">Acceso</TD></TR>");
             dot.AppendLine($"        </TABLE>");
             dot.AppendLine($"    >];");
             rowNode = rowNode.Siguiente;
         }
 
+        // 2. Declarar Cabeceras de Columnas
         Cabecera? colNode = Columnas.Primero;
         while (colNode != null)
         {
-            string idSafe = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-            dot.AppendLine($"    col_{idSafe} [label=<");
+            dot.AppendLine($"    col_{colNode.Index} [label=<");
             dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#FCF3CF\">");
-            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lon: {colNode.Valor}</B></TD></TR>");
+            dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Col: {colNode.Index}</B></TD></TR>");
             dot.AppendLine($"            <TR><TD PORT=\"next\">Sig</TD><TD PORT=\"access\">Acceso</TD></TR>");
             dot.AppendLine($"        </TABLE>");
             dot.AppendLine($"    >];");
             colNode = colNode.Siguiente;
         }
 
+        // 3. Declarar Nodos de Datos
         rowNode = Filas.Primero;
         while (rowNode != null)
         {
             NodoMatriz? node = rowNode.AccesoInterno;
             while (node != null)
             {
-                string idLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string idLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                dot.AppendLine($"    node_{idLat}_{idLon} [label=<");
-                dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"#D5F5E3\">");
+                string bgColor = EstaEnRuta(node, ruta) ? "#2ECC71" : "#D5F5E3";
+                dot.AppendLine($"    node_{node.Row}_{node.Col} [label=<");
+                dot.AppendLine($"        <TABLE BORDER=\"0\" CELLBORDER=\"1\" CELLSPACING=\"0\" BGCOLOR=\"{bgColor}\">");
                 dot.AppendLine($"            <TR><TD PORT=\"up\">Up</TD><TD PORT=\"down\">Down</TD></TR>");
-                dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Lat: {node.Latitud}<BR/>Lon: {node.Longitud}<BR/>ID: {node.IdElemento}</B></TD></TR>");
+                dot.AppendLine($"            <TR><TD COLSPAN=\"2\"><B>Row: {node.Row}<BR/>Col: {node.Col}<BR/>ID: {node.Id}<BR/>IP: {node.IpAddress}</B></TD></TR>");
                 dot.AppendLine($"            <TR><TD PORT=\"left\">Left</TD><TD PORT=\"right\">Right</TD></TR>");
                 dot.AppendLine($"        </TABLE>");
                 dot.AppendLine($"    >];");
@@ -262,59 +380,47 @@ public class MatrizDispersa
             rowNode = rowNode.Siguiente;
         }
 
+        // 4. Conectar Cabeceras de Filas
         if (Filas.Primero != null)
         {
-            string firstRowId = Filas.Primero.Valor.ToString().Replace(".", "_").Replace("-", "N");
-            dot.AppendLine("    root:rows -> row_" + firstRowId + ";");
+            dot.AppendLine($"    root:rows -> row_{Filas.Primero.Index};");
             rowNode = Filas.Primero;
-            while (rowNode.Siguiente != null)
+            while (rowNode!.Siguiente != null)
             {
-                string currId = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                string nextId = rowNode.Siguiente.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                dot.AppendLine($"    row_{currId}:next -> row_{nextId};");
+                dot.AppendLine($"    row_{rowNode.Index}:next -> row_{rowNode.Siguiente.Index};");
                 rowNode = rowNode.Siguiente;
             }
         }
 
+        // 5. Conectar Cabeceras de Columnas
         if (Columnas.Primero != null)
         {
-            string firstColId = Columnas.Primero.Valor.ToString().Replace(".", "_").Replace("-", "N");
-            dot.AppendLine("    root:cols -> col_" + firstColId + ";");
+            dot.AppendLine($"    root:cols -> col_{Columnas.Primero.Index};");
             colNode = Columnas.Primero;
-            while (colNode.Siguiente != null)
+            while (colNode!.Siguiente != null)
             {
-                string currId = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                string nextId = colNode.Siguiente.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                dot.AppendLine($"    col_{currId}:next -> col_{nextId};");
+                dot.AppendLine($"    col_{colNode.Index}:next -> col_{colNode.Siguiente.Index};");
                 colNode = colNode.Siguiente;
             }
         }
 
+        // 6. Conectar Nodos: Horizontal (Left/Right)
         rowNode = Filas.Primero;
         while (rowNode != null)
         {
             if (rowNode.AccesoInterno != null)
             {
-                string rowSafeId = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                string nLat = rowNode.AccesoInterno.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string nLon = rowNode.AccesoInterno.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                dot.AppendLine($"    row_{rowSafeId}:access -> node_{nLat}_{nLon}:left;");
-                
+                dot.AppendLine($"    row_{rowNode.Index}:access -> node_{rowNode.AccesoInterno.Row}_{rowNode.AccesoInterno.Col}:left;");
+
                 NodoMatriz? node = rowNode.AccesoInterno;
                 while (node != null)
                 {
                     if (node.Derecha != null)
                     {
-                        string currLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string rLat = node.Derecha.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string rLon = node.Derecha.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        
-                        string color = (aristasVerdes != null && aristasVerdes.Contains($"node_{currLat}_{currLon}->node_{rLat}_{rLon}")) 
-                                        ? "green" : "blue";
-                        string edgeStyle = color == "green" ? "penwidth=3" : "";
-                        
-                        dot.AppendLine($"    node_{currLat}_{currLon}:right -> node_{rLat}_{rLon}:left [dir=both, color={color} {edgeStyle}];");
+                        bool esRuta = EsBordeDeRuta(node, node.Derecha, ruta);
+                        string color = esRuta ? "#27AE60" : "blue";
+                        string styleOpts = esRuta ? ", penwidth=3.0" : "";
+                        dot.AppendLine($"    node_{node.Row}_{node.Col}:right -> node_{node.Derecha.Row}_{node.Derecha.Col}:left [dir=both, color=\"{color}\"{styleOpts}];");
                     }
                     node = node.Derecha;
                 }
@@ -322,31 +428,23 @@ public class MatrizDispersa
             rowNode = rowNode.Siguiente;
         }
 
+        // 7. Conectar Nodos: Vertical (Up/Down)
         colNode = Columnas.Primero;
         while (colNode != null)
         {
             if (colNode.AccesoInterno != null)
             {
-                string colSafeId = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                string nLat = colNode.AccesoInterno.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string nLon = colNode.AccesoInterno.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                dot.AppendLine($"    col_{colSafeId}:access -> node_{nLat}_{nLon}:up;");
-                
+                dot.AppendLine($"    col_{colNode.Index}:access -> node_{colNode.AccesoInterno.Row}_{colNode.AccesoInterno.Col}:up;");
+
                 NodoMatriz? node = colNode.AccesoInterno;
                 while (node != null)
                 {
                     if (node.Abajo != null)
                     {
-                        string currLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string currLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string bLat = node.Abajo.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                        string bLon = node.Abajo.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                        
-                        string color = (aristasVerdes != null && aristasVerdes.Contains($"node_{currLat}_{currLon}->node_{bLat}_{bLon}")) 
-                                        ? "green" : "red";
-                        string edgeStyle = color == "green" ? "penwidth=3" : "";
-
-                        dot.AppendLine($"    node_{currLat}_{currLon}:down -> node_{bLat}_{bLon}:up [dir=both, color={color} {edgeStyle}];");
+                        bool esRuta = EsBordeDeRuta(node, node.Abajo, ruta);
+                        string color = esRuta ? "#27AE60" : "red";
+                        string styleOpts = esRuta ? ", penwidth=3.0" : "";
+                        dot.AppendLine($"    node_{node.Row}_{node.Col}:down -> node_{node.Abajo.Row}_{node.Abajo.Col}:up [dir=both, color=\"{color}\"{styleOpts}];");
                     }
                     node = node.Abajo;
                 }
@@ -354,30 +452,28 @@ public class MatrizDispersa
             colNode = colNode.Siguiente;
         }
 
+        // 8. Alinear Cabeceras Horizontales (rank=same)
         if (Columnas.Primero != null)
         {
             dot.Append("    { rank=same; root; ");
             colNode = Columnas.Primero;
             while (colNode != null)
             {
-                string idSafe = colNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-                dot.Append($"col_{idSafe}; ");
+                dot.Append($"col_{colNode.Index}; ");
                 colNode = colNode.Siguiente;
             }
             dot.AppendLine("}");
         }
 
+        // 9. Alinear Filas Horizontales (rank=same)
         rowNode = Filas.Primero;
         while (rowNode != null)
         {
-            string idSafe = rowNode.Valor.ToString().Replace(".", "_").Replace("-", "N");
-            dot.Append($"    {{ rank=same; row_{idSafe}; ");
+            dot.Append($"    {{ rank=same; row_{rowNode.Index}; ");
             NodoMatriz? node = rowNode.AccesoInterno;
             while (node != null)
             {
-                string nLat = node.Latitud.ToString().Replace(".", "_").Replace("-", "N");
-                string nLon = node.Longitud.ToString().Replace(".", "_").Replace("-", "N");
-                dot.Append($"node_{nLat}_{nLon}; ");
+                dot.Append($"node_{node.Row}_{node.Col}; ");
                 node = node.Derecha;
             }
             dot.AppendLine("}");
