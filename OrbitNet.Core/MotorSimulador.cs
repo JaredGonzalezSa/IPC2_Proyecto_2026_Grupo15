@@ -22,6 +22,9 @@ namespace OrbitNet.Core
         public MatrizDispersa EspacioFisico { get; private set; }
         public BufferMensajesAbb BufferRelay { get; private set; }
 
+        // Contador global de ticks de simulación
+        public int TickActual { get; private set; }
+
         public MotorSimulador()
         {
             // Instanciación del Buffer 
@@ -39,6 +42,7 @@ namespace OrbitNet.Core
             EspacioFisico = new MatrizDispersa();
             BufferRelay = new BufferMensajesAbb();
             Enrutador = new EnrutadorOrtogonal();
+            TickActual = 0;
         }
 
         public void LimpiarEstructuras()
@@ -145,6 +149,57 @@ namespace OrbitNet.Core
             ConsolaAuditoria.Registrar("INFO", "Ruta activa limpiada.");
         }
 
+        /// <summary>
+        /// Avanza la simulación N ticks. En cada tick, extrae el mensaje de
+        /// máxima prioridad del BufferRelay y lo despacha, registrando en logs.
+        /// Retorna un arreglo con los mensajes despachados.
+        /// </summary>
+        public AbbNode[] AvanzarSimulacion(int ticks)
+        {
+            if (ticks <= 0)
+            {
+                ConsolaAuditoria.Registrar("WARN", "El número de ticks debe ser mayor a 0.");
+                return new AbbNode[0];
+            }
+
+            // Determinar cuántos mensajes realmente podemos despachar
+            int disponibles = BufferRelay.Count;
+            int aDespachar = ticks < disponibles ? ticks : disponibles;
+
+            AbbNode[] despachados = new AbbNode[aDespachar];
+
+            for (int i = 0; i < aDespachar; i++)
+            {
+                AbbNode? paquete = BufferRelay.Dequeue();
+                if (paquete == null) break;
+
+                TickActual++;
+                despachados[i] = paquete;
+
+                ConsolaAuditoria.Registrar("TICK",
+                    $"[Tick {TickActual}] Despachado: {paquete.HexCode} | " +
+                    $"Emisor: {paquete.EmisorId} → Destino: {paquete.DestIp} | " +
+                    $"Prioridad: {paquete.Priority} | Contenido: {paquete.Content}");
+            }
+
+            // Si se pidieron más ticks de los que había mensajes
+            if (ticks > disponibles)
+            {
+                int ticksVacios = ticks - disponibles;
+                for (int i = 0; i < ticksVacios; i++)
+                {
+                    TickActual++;
+                    ConsolaAuditoria.Registrar("TICK",
+                        $"[Tick {TickActual}] Buffer vacío — sin mensajes para despachar.");
+                }
+            }
+
+            ConsolaAuditoria.Registrar("INFO",
+                $"Simulación avanzada {ticks} tick(s). Despachados: {aDespachar}. " +
+                $"Pendientes en buffer: {BufferRelay.Count}.");
+
+            return despachados;
+        }
 
         //Dispersion de datos 
         private void CargarEnEstructuras()
