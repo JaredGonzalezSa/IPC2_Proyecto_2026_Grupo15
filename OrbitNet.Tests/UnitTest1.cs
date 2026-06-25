@@ -388,4 +388,58 @@ public class UnitTest1
         Assert.Equal(2, ruta.Length);
         Assert.NotNull(motor.RutaActiva);
     }
+
+    // ==========================================
+    //  Tests de Simulación Ticks (TKT-008)
+    // ==========================================
+
+    [Fact]
+    public void AvanzarSimulacion_DespachaEnOrdenDePrioridad()
+    {
+        MotorSimulador motor = new MotorSimulador();
+
+        // Encolar 3 paquetes con prioridades distintas
+        motor.BufferRelay.Enqueue(new AbbNode("0x01", "SAT-1", "10.0.0.1", 1, "Baja prioridad"));
+        motor.BufferRelay.Enqueue(new AbbNode("0x02", "SAT-2", "10.0.0.2", 5, "Alerta Crítica"));
+        motor.BufferRelay.Enqueue(new AbbNode("0x03", "SAT-3", "10.0.0.3", 3, "Media"));
+
+        Assert.Equal(3, motor.BufferRelay.Count);
+
+        // Avanzar 2 ticks: debe despachar los de prioridad 5 y 3
+        AbbNode[] despachados = motor.AvanzarSimulacion(2);
+
+        Assert.Equal(2, despachados.Length);
+        Assert.Equal(5, despachados[0].Priority); // Máxima primero
+        Assert.Equal(3, despachados[1].Priority); // Siguiente
+        Assert.Equal(1, motor.BufferRelay.Count);  // Queda 1
+        Assert.Equal(2, motor.TickActual);
+    }
+
+    [Fact]
+    public void AvanzarSimulacion_MasTicksQueBuffer_DespachaLoQueHayYRegistraVacios()
+    {
+        MotorSimulador motor = new MotorSimulador();
+
+        motor.BufferRelay.Enqueue(new AbbNode("0xAA", "SAT-1", "10.0.0.1", 2, "Mensaje único"));
+
+        // Pedir 3 ticks pero solo hay 1 mensaje
+        AbbNode[] despachados = motor.AvanzarSimulacion(3);
+
+        Assert.Single(despachados);
+        Assert.Equal(0, motor.BufferRelay.Count);
+        Assert.Equal(3, motor.TickActual); // 1 despacho + 2 vacíos
+    }
+
+    [Fact]
+    public void AvanzarSimulacion_CeroTicks_RetornaVacio()
+    {
+        MotorSimulador motor = new MotorSimulador();
+        motor.BufferRelay.Enqueue(new AbbNode("0xBB", "SAT-1", "10.0.0.1", 4, "Test"));
+
+        AbbNode[] despachados = motor.AvanzarSimulacion(0);
+
+        Assert.Empty(despachados);
+        Assert.Equal(1, motor.BufferRelay.Count); // No se tocó
+        Assert.Equal(0, motor.TickActual);
+    }
 }
