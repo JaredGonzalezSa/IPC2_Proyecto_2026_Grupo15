@@ -124,7 +124,7 @@ public class SpaceController : ControllerBase
 
         return Ok(respuesta);
     }
-    [HttpPost("/api/v1/relay")]
+    [HttpPost("relay")]
     [BasicAuthorize]
     public IActionResult RecibirRelay([FromBody] RelayMessageRequest? request)
     {
@@ -154,7 +154,7 @@ public class SpaceController : ControllerBase
             });
         }
 
-        return Created("/api/v1/relay", new
+        return Created("/api/v1/space/relay", new
         {
             status = "Routed",
             message = "Mensaje recibido y encolado correctamente en el buffer relay de la constelación.",
@@ -190,6 +190,143 @@ public class SpaceController : ControllerBase
         {
             status = "Sent",
             message = "Mensaje relay enviado correctamente al puerto hermano."
+        });
+    }
+    [HttpPost("simulation/step")]
+    public IActionResult AvanzarSimulacion([FromBody] SimulationStepRequest? request)
+    {
+        if (request == null || request.Ticks <= 0)
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "Debe enviar un número de ticks mayor a 0."
+            });
+        }
+
+        AbbNode[] despachados = _motor.AvanzarSimulacion(request.Ticks);
+
+        object[] resultados = new object[despachados.Length];
+
+        for (int i = 0; i < despachados.Length; i++)
+        {
+            resultados[i] = new
+            {
+                hex_code = despachados[i].HexCode,
+                emisor_id = despachados[i].EmisorId,
+                dest_ip = despachados[i].DestIp,
+                priority = despachados[i].Priority,
+                content = despachados[i].Content
+            };
+        }
+
+        return Ok(new
+            {
+                status = "Success",
+                tick_actual = _motor.TickActual,
+                ticks_solicitados = request.Ticks,
+                mensajes_despachados = despachados.Length,
+                buffer_pendiente = _motor.BufferRelay.Count,
+                despachados = resultados
+            });
+        }
+
+    [HttpPost("route/trace")]
+    public IActionResult TrazarRuta([FromBody] RouteTraceRequest? request)
+    {
+        if (request == null ||
+            string.IsNullOrWhiteSpace(request.OrigenId) ||
+            string.IsNullOrWhiteSpace(request.DestinoId))
+        {
+            return BadRequest(new
+            {
+                status = "Error",
+                details = "Debe enviar origen_id y destino_id."
+            });
+        }
+
+        NodoMatriz[] ruta = _motor.TrazarRuta(request.OrigenId, request.DestinoId);
+
+        if (ruta.Length == 0)
+        {
+            return NotFound(new
+            {
+                status = "NoRoute",
+                message = $"No se encontró ruta entre '{request.OrigenId}' y '{request.DestinoId}'."
+            });
+        }
+
+        object[] saltos = new object[ruta.Length];
+
+        for (int i = 0; i < ruta.Length; i++)
+        {
+            saltos[i] = new
+            {
+                step = i + 1,
+                id = ruta[i].Id,
+                nombre = ruta[i].Nombre,
+                row = ruta[i].Row,
+                col = ruta[i].Col,
+                ip = ruta[i].IpAddress
+            };
+        
+        }
+
+        return Ok(new
+        {
+            status = "RouteFound",
+            total_saltos = ruta.Length,
+            ruta = saltos
+        });
+    }
+
+    [HttpGet("reports/matrix-svg")]
+    public IActionResult ObtenerSvgMatriz()
+    {
+        string codigoDot = _motor.EspacioFisico.GenerarCodigoDot_MemoriaFisica(_motor.RutaActiva);
+        string svg = GraphvizCompilador.CompilarDotASvg(codigoDot);
+
+        return Ok(new { svg = svg });
+    }
+
+    [HttpGet("reports/avl-svg")]
+    public IActionResult ObtenerSvgAvl()
+    {
+        string codigoDot = _motor.CatalogoSatelites.GenerarCodigoDot_MapaBuffers();
+        string svg = GraphvizCompilador.CompilarDotASvg(codigoDot);
+
+        return Ok(new { svg = svg });
+    }
+
+    [HttpGet("logs")]
+    public IActionResult ObtenerLogs()
+    {
+        LogRegistro[] logs = _motor.ConsolaAuditoria.ObtenerTodos();
+
+        object[] resultado = new object[logs.Length];
+
+        for (int i = 0; i < logs.Length; i++)
+        {
+            resultado[i] = new
+            {
+                tipo = logs[i].Tipo,
+                mensaje = logs[i].Mensaje,
+                timestamp = logs[i].Timestamp
+            };
+        }
+
+        return Ok(resultado);
+    }
+
+    [HttpDelete("route")]
+    public IActionResult LimpiarRuta()
+    {
+        _motor.LimpiarRuta();
+
+        return Ok(new
+        {
+            status = "Cleared",
+            message = "Ruta activa limpiada."
         });
     }
 }

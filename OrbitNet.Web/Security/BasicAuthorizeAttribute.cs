@@ -15,13 +15,23 @@ public class BasicAuthorizeAttribute : Attribute, IAuthorizationFilter
 
         if (string.IsNullOrWhiteSpace(authorization))
         {
-            context.Result = new UnauthorizedResult();
+            context.Result = new JsonResult(new
+            {
+                status = "Unauthorized",
+                details = "No se proporcionó el header Authorization."
+            })
+            { StatusCode = 401 };
             return;
         }
 
         if (!authorization.StartsWith("Basic "))
         {
-            context.Result = new UnauthorizedResult();
+            context.Result = new JsonResult(new
+            {
+                status = "Unauthorized",
+                details = "El esquema de autenticación debe ser 'Basic'."
+            })
+            { StatusCode = 401 };
             return;
         }
 
@@ -36,7 +46,12 @@ public class BasicAuthorizeAttribute : Attribute, IAuthorizationFilter
         }
         catch
         {
-            context.Result = new UnauthorizedResult();
+            context.Result = new JsonResult(new
+            {
+                status = "Unauthorized",
+                details = "El valor Base64 del header Authorization es inválido."
+            })
+            { StatusCode = 401 };
             return;
         }
 
@@ -44,7 +59,12 @@ public class BasicAuthorizeAttribute : Attribute, IAuthorizationFilter
 
         if (credenciales != credencialesCorrectas)
         {
-            context.Result = new UnauthorizedResult();
+            context.Result = new JsonResult(new
+            {
+                status = "Unauthorized",
+                details = "Las credenciales proporcionadas son incorrectas."
+            })
+            { StatusCode = 401 };
             return;
         }
     }
