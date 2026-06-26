@@ -31,7 +31,7 @@ public class RelayClientService
             puertoDestino = 5001;
         }
 
-        string urlDestino = $"http://localhost:{puertoDestino}/api/v1/relay";
+        string urlDestino = $"http://localhost:{puertoDestino}/api/v1/space/relay";
 
         HttpClient cliente = _httpClientFactory.CreateClient();
 
