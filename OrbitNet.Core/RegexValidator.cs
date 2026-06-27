@@ -41,5 +41,19 @@ namespace OrbitNet.Core
             return Regex.IsMatch(coordenadas, patron);
         }
 
+        public static bool ValidarIdAntena(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            string patron = @"^ANT-[A-Z]{3}-\d{4}$";
+            return Regex.IsMatch(id, patron);
+        }
+
+        public static bool ValidarCodigoHex(string hex)
+        {
+            if (string.IsNullOrEmpty(hex)) return false;
+            string patron = @"^0[xX][0-9A-Fa-f]+$";
+            return Regex.IsMatch(hex, patron);
+        }
+
     }
 }

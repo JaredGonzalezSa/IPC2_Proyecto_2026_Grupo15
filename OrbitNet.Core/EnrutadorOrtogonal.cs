@@ -40,29 +40,30 @@ public class EnrutadorOrtogonal
     /// </summary>
     public NodoMatriz[] CalcularRuta(NodoMatriz origen, NodoMatriz destino)
     {
-        // Arreglos paralelos: visitados[i] tiene como padre padres[i]
+        // Arreglos paralelos para reconstruir la ruta
         NodoMatriz[] visitados = new NodoMatriz[MAX_NODOS];
-        int[] padreIdx = new int[MAX_NODOS]; // índice del padre en el arreglo visitados (-1 = sin padre)
+        int[] padreIdx = new int[MAX_NODOS];
         int conteoVisitados = 0;
 
-        // Stack manual para DFS
-        NodoMatriz[] stack = new NodoMatriz[MAX_NODOS];
-        int[] stackPadreIdx = new int[MAX_NODOS]; // índice del padre en visitados[] al momento de push
-        int tope = 0;
+        // Cola manual para BFS
+        NodoMatriz[] cola = new NodoMatriz[MAX_NODOS];
+        int[] colaPadreIdx = new int[MAX_NODOS];
+        int frente = 0;
+        int final = 0;
 
-        // Push del origen
-        stack[tope] = origen;
-        stackPadreIdx[tope] = -1; // sin padre
-        tope++;
+        // Enqueue del origen
+        cola[final] = origen;
+        colaPadreIdx[final] = -1; // sin padre
+        final++;
 
         bool encontrado = false;
 
-        while (tope > 0 && !encontrado)
+        while (frente < final && !encontrado)
         {
-            // Pop
-            tope--;
-            NodoMatriz actual = stack[tope];
-            int padreIdxActual = stackPadreIdx[tope];
+            // Dequeue
+            NodoMatriz actual = cola[frente];
+            int padreIdxActual = colaPadreIdx[frente];
+            frente++;
 
             if (YaVisitado(actual, visitados, conteoVisitados)) continue;
 
@@ -79,7 +80,7 @@ public class EnrutadorOrtogonal
                 break;
             }
 
-            // Explorar vecinos ortogonales
+            // Explorar vecinos ortogonales (BFS garantiza ruta más corta)
             NodoMatriz?[] vecinos = new NodoMatriz?[4];
             vecinos[0] = actual.Derecha;
             vecinos[1] = actual.Abajo;
@@ -90,11 +91,11 @@ public class EnrutadorOrtogonal
             {
                 if (vecinos[i] != null &&
                     !YaVisitado(vecinos[i]!, visitados, conteoVisitados) &&
-                    tope < MAX_NODOS)
+                    final < MAX_NODOS)
                 {
-                    stack[tope] = vecinos[i]!;
-                    stackPadreIdx[tope] = miIdx;
-                    tope++;
+                    cola[final] = vecinos[i]!;
+                    colaPadreIdx[final] = miIdx;
+                    final++;
                 }
             }
         }
