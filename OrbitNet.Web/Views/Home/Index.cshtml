@@ -6,11 +6,11 @@
      TAB NAVIGATION
      ============================ -->
 <div class="orbit-tabs" role="tablist">
-    <button class="orbit-tab active" data-tab="tab-carga" role="tab">📂 Carga XML</button>
-    <button class="orbit-tab" data-tab="tab-satelites" role="tab">🛰️ Satélites</button>
-    <button class="orbit-tab" data-tab="tab-espacio" role="tab">🗺️ Espacio Físico</button>
-    <button class="orbit-tab" data-tab="tab-buffer" role="tab">📡 Buffer / Relay</button>
-    <button class="orbit-tab" data-tab="tab-simulacion" role="tab">⚡ Simulación</button>
+    <button class="orbit-tab active" data-tab="tab-carga" role="tab">Carga XML</button>
+    <button class="orbit-tab" data-tab="tab-satelites" role="tab">Satélites</button>
+    <button class="orbit-tab" data-tab="tab-espacio" role="tab">Espacio Físico</button>
+    <button class="orbit-tab" data-tab="tab-buffer" role="tab">Buffer / Relay</button>
+    <button class="orbit-tab" data-tab="tab-simulacion" role="tab">Simulación</button>
 </div>
 
 <!-- ============================
@@ -18,7 +18,7 @@
      ============================ -->
 <div id="tab-carga" class="orbit-tab-content active">
     <div class="orbit-card">
-        <div class="orbit-card-header">📂 Carga Masiva de Configuración XML</div>
+        <div class="orbit-card-header">Carga Masiva de Configuración XML</div>
         <div class="orbit-card-body">
             <p style="color: var(--orbit-text-muted); font-size: 0.85rem; margin-bottom: 12px;">
                 Selecciona un archivo XML con la configuración de la constelación. Al cargar, se poblarán todas las estructuras de datos (AVL, Matriz, Buffer).
@@ -29,23 +29,66 @@
                     <input type="file" id="xmlFile" accept=".xml" class="orbit-input" />
                 </div>
                 <div>
-                    <button id="btnCargar" class="orbit-btn orbit-btn-primary">📤 Cargar</button>
+                    <button id="btnCargar" class="orbit-btn orbit-btn-primary">Cargar</button>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="orbit-card">
-        <div class="orbit-card-header">🖥️ Consola de Auditoría</div>
+        <div class="orbit-card-header">Consola de Auditoría</div>
         <div class="orbit-card-body">
             <div id="consolaLogs" class="orbit-console"></div>
             <div style="margin-top: 8px; text-align: right;">
                 <button id="btnLimpiarConsola" class="orbit-btn orbit-btn-danger" style="font-size: 0.75rem; padding: 5px 12px;">
-                    🗑️ Limpiar
+                    Limpiar
                 </button>
                 <button id="btnRefrescarLogs" class="orbit-btn orbit-btn-primary" style="font-size: 0.75rem; padding: 5px 12px;">
-                    🔄 Refrescar
+                    Refrescar
                 </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="orbit-card mt-3">
+        <div class="orbit-card-header">Cliente HTTP (Consumidor REST)</div>
+        <div class="orbit-card-body">
+            <div class="orbit-form-row mb-2">
+                <div class="orbit-form-group flex-grow-1">
+                    <label class="orbit-label">Endpoints Rápidos (GET)</label>
+                    <select id="restEndpointSelect" class="orbit-input" onchange="document.getElementById('restUrl').value = this.value">
+                        <option value="">-- Selecciona un Endpoint para auto-completar --</option>
+                        <option value="/api/v1/space/satellites">GET /api/v1/space/satellites (Satélites AVL)</option>
+                        <option value="/api/v1/space/map">GET /api/v1/space/map (Nodos Matriz Dispersa)</option>
+                        <option value="/api/v1/space/logs">GET /api/v1/space/logs (Consola Auditoría)</option>
+                        <option value="/api/v1/space/buffer">GET /api/v1/space/buffer (Mensajes Relay)</option>
+                        <option value="/api/v1/space/reports/matrix-svg">GET /api/v1/space/reports/matrix-svg (SVG Matriz)</option>
+                        <option value="/api/v1/space/reports/avl-svg">GET /api/v1/space/reports/avl-svg (SVG AVL)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="orbit-form-row mb-2">
+                <div class="orbit-form-group flex-grow-1">
+                    <label class="orbit-label">URL del Endpoint API</label>
+                    <input type="text" id="restUrl" class="orbit-input" value="/api/v1/space/satellites" />
+                </div>
+            </div>
+            <div class="orbit-form-row mb-2">
+                <div class="orbit-form-group">
+                    <label class="orbit-label">Usuario REST (Opcional)</label>
+                    <input type="text" id="restUser" class="orbit-input" placeholder="orbitnet_admin" />
+                </div>
+                <div class="orbit-form-group">
+                    <label class="orbit-label">Contraseña REST (Opcional)</label>
+                    <input type="password" id="restPass" class="orbit-input" placeholder="USAC_ECYS_2026" />
+                </div>
+            </div>
+            <div>
+                <button id="btnConsultarRest" class="orbit-btn orbit-btn-primary w-100 justify-content-center">Consultar Endpoint</button>
+            </div>
+            <div style="margin-top: 15px;">
+                <label class="orbit-label">Respuesta JSON:</label>
+                <pre class="orbit-console" id="restResult" style="min-height: 150px; white-space: pre-wrap; font-family: monospace;"></pre>
             </div>
         </div>
     </div>
@@ -57,7 +100,7 @@
 <div id="tab-satelites" class="orbit-tab-content">
     <div class="orbit-grid orbit-grid-2">
         <div class="orbit-card">
-            <div class="orbit-card-header">📋 Catálogo de Satélites (Árbol AVL)</div>
+            <div class="orbit-card-header">Catálogo de Satélites (Árbol AVL)</div>
             <div class="orbit-card-body">
                 <div style="margin-bottom: 10px;">
                     <div class="orbit-form-row">
@@ -66,7 +109,7 @@
                             <input type="text" id="inputDeleteSat" class="orbit-input" placeholder="Ej: SAT-ECU-0001" />
                         </div>
                         <div>
-                            <button id="btnDeleteSat" class="orbit-btn orbit-btn-danger">🗑️ Eliminar</button>
+                            <button id="btnDeleteSat" class="orbit-btn orbit-btn-danger">Eliminar</button>
                         </div>
                     </div>
                 </div>
@@ -87,14 +130,14 @@
         </div>
 
         <div class="orbit-card">
-            <div class="orbit-card-header">🌳 Visualización Árbol AVL</div>
+            <div class="orbit-card-header">Visualización Árbol AVL</div>
             <div class="orbit-card-body">
                 <div id="svgArbol" class="orbit-svg-viewer">
                     <div class="orbit-svg-placeholder">Carga un XML para visualizar el árbol AVL</div>
                 </div>
                 <div style="margin-top: 8px; text-align: right;">
                     <button id="btnRefreshAvl" class="orbit-btn orbit-btn-primary" style="font-size: 0.75rem; padding: 5px 12px;">
-                        🔄 Refrescar SVG
+                        Refrescar SVG
                     </button>
                 </div>
             </div>
@@ -106,42 +149,121 @@
      TAB 3: ESPACIO FÍSICO (Matriz)
      ============================ -->
 <div id="tab-espacio" class="orbit-tab-content">
-    <div class="orbit-card">
-        <div class="orbit-card-header">🗺️ Mapa del Espacio Físico (Matriz Dispersa)</div>
-        <div class="orbit-card-body">
-            <div style="margin-bottom: 12px;">
+    <div class="orbit-grid orbit-grid-2 mb-3">
+        <!-- Formulario Inserción -->
+        <div class="orbit-card">
+            <div class="orbit-card-header">Insertar Nodo Manualmente</div>
+            <div class="orbit-card-body">
+                <div class="orbit-form-row mb-2">
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">Fila (Y)</label>
+                        <input type="number" id="inNodoRow" class="orbit-input" placeholder="0" />
+                    </div>
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">Columna (X)</label>
+                        <input type="number" id="inNodoCol" class="orbit-input" placeholder="0" />
+                    </div>
+                </div>
+                <div class="orbit-form-row mb-2">
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">ID Nodo</label>
+                        <input type="text" id="inNodoId" class="orbit-input" placeholder="ANT-GTM-401" />
+                    </div>
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">IP Address</label>
+                        <input type="text" id="inNodoIp" class="orbit-input" placeholder="10.0.0.50" />
+                    </div>
+                </div>
+                <div class="orbit-form-row mb-2">
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">Nombre</label>
+                        <input type="text" id="inNodoNombre" class="orbit-input" placeholder="Estación Tierra" />
+                    </div>
+                </div>
+                <div>
+                    <button id="btnInsertarNodo" class="orbit-btn orbit-btn-primary w-100 justify-content-center">Insertar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario Eliminación y Enrutamiento -->
+        <div class="orbit-card">
+            <div class="orbit-card-header">Operaciones de Red</div>
+            <div class="orbit-card-body">
+                <h6 style="color: var(--orbit-text); font-size: 0.85rem;">Eliminar Nodo</h6>
+                <div class="orbit-form-row mb-3">
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">Fila (Y)</label>
+                        <input type="number" id="delNodoRow" class="orbit-input" />
+                    </div>
+                    <div class="orbit-form-group">
+                        <label class="orbit-label">Columna (X)</label>
+                        <input type="number" id="delNodoCol" class="orbit-input" />
+                    </div>
+                    <div>
+                        <button id="btnEliminarNodo" class="orbit-btn orbit-btn-danger">Borrar</button>
+                    </div>
+                </div>
+                
+                <hr style="border-color: var(--orbit-border); margin: 15px 0;">
+                
+                <h6 style="color: var(--orbit-text); font-size: 0.85rem;">Trazar Ruta DFS/BFS</h6>
                 <div class="orbit-form-row">
                     <div class="orbit-form-group">
                         <label class="orbit-label">Origen ID</label>
-                        <input type="text" id="inputOrigenRuta" class="orbit-input" placeholder="Ej: SAT-ECU-0001" />
+                        <select id="inputOrigenRuta" class="orbit-input"><option value="">Seleccione Origen...</option></select>
                     </div>
                     <div class="orbit-form-group">
                         <label class="orbit-label">Destino ID</label>
-                        <input type="text" id="inputDestinoRuta" class="orbit-input" placeholder="Ej: ANT-GTM-401" />
+                        <select id="inputDestinoRuta" class="orbit-input"><option value="">Seleccione Destino...</option></select>
                     </div>
-                    <div>
-                        <button id="btnTrazarRuta" class="orbit-btn orbit-btn-success">🔍 Trazar Ruta</button>
-                    </div>
-                    <div>
-                        <button id="btnLimpiarRuta" class="orbit-btn orbit-btn-danger">✖ Limpiar</button>
+                </div>
+                <div class="orbit-form-row mt-2">
+                    <button id="btnTrazarRuta" class="orbit-btn orbit-btn-success flex-grow-1 justify-content-center">Trazar Ruta</button>
+                    <button id="btnLimpiarRuta" class="orbit-btn orbit-btn-secondary">Limpiar</button>
+                </div>
+                
+                <div id="rutaInfo" style="display: none; margin-top: 10px;">
+                    <div class="orbit-card mb-0" style="border-color: var(--orbit-success);">
+                        <div class="orbit-card-body" style="padding: 10px;">
+                            <strong style="color: var(--orbit-success);">Ruta encontrada:</strong>
+                            <span id="rutaDetalle" style="font-size: 0.82rem;"></span>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <div id="rutaInfo" style="display: none; margin-bottom: 10px;">
-                <div class="orbit-card" style="border-color: var(--orbit-success);">
-                    <div class="orbit-card-body" style="padding: 10px;">
-                        <strong style="color: var(--orbit-success);">🛤️ Ruta encontrada:</strong>
-                        <span id="rutaDetalle" style="font-size: 0.82rem;"></span>
-                    </div>
-                </div>
-            </div>
-
-            <div id="svgMatriz" class="orbit-svg-viewer">
-                <div class="orbit-svg-placeholder">Carga un XML para visualizar la Matriz Dispersa</div>
+    <!-- Visor de SVG -->
+    <div class="orbit-card">
+        <div class="orbit-card-header">Mapa del Espacio Físico (Matriz Dispersa)</div>
+        <div class="orbit-card-body">
+            <div id="svgMatriz" class="orbit-svg-viewer" style="min-height: 400px;">
+                <div class="orbit-svg-placeholder">Carga un XML o inserta nodos para visualizar la Matriz Dispersa</div>
             </div>
             <div style="margin-top: 8px;">
                 <p id="mapNodesCount" style="color: var(--orbit-text-muted); font-size: 0.78rem;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catálogo de Nodos Matriz -->
+    <div class="orbit-card mt-3">
+        <div class="orbit-card-header">Nodos de Matriz Dispersa Activos</div>
+        <div class="orbit-card-body">
+            <div style="max-height: 300px; overflow-y: auto;">
+                <table class="orbit-table">
+                    <thead>
+                        <tr>
+                            <th>Coordenadas (Y, X)</th>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Dirección IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMatriz"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -153,7 +275,7 @@
 <div id="tab-buffer" class="orbit-tab-content">
     <div class="orbit-grid orbit-grid-2">
         <div class="orbit-card">
-            <div class="orbit-card-header">📨 Enviar Mensaje Relay</div>
+            <div class="orbit-card-header">Enviar Mensaje Relay</div>
             <div class="orbit-card-body">
                 <div class="orbit-form-row" style="margin-bottom: 8px;">
                     <div class="orbit-form-group">
@@ -162,13 +284,13 @@
                     </div>
                     <div class="orbit-form-group">
                         <label class="orbit-label">Emisor ID</label>
-                        <input type="text" id="relayEmisor" class="orbit-input" placeholder="SAT-ECU-0001" />
+                        <select id="relayEmisor" class="orbit-input"><option value="">Seleccione Emisor...</option></select>
                     </div>
                 </div>
                 <div class="orbit-form-row" style="margin-bottom: 8px;">
                     <div class="orbit-form-group">
                         <label class="orbit-label">Destino IP</label>
-                        <input type="text" id="relayDestIp" class="orbit-input" placeholder="10.0.0.50" />
+                        <select id="relayDestIp" class="orbit-input"><option value="">Seleccione IP Destino...</option></select>
                     </div>
                     <div class="orbit-form-group">
                         <label class="orbit-label">Prioridad (1-5)</label>
@@ -182,14 +304,14 @@
                     </div>
                 </div>
                 <div style="display: flex; gap: 8px;">
-                    <button id="btnEnviarRelayLocal" class="orbit-btn orbit-btn-primary">📥 Encolar Local</button>
-                    <button id="btnEnviarRelayCross" class="orbit-btn orbit-btn-success">📡 Enviar a Puerto Hermano</button>
+                    <button id="btnEnviarRelayLocal" class="orbit-btn orbit-btn-primary">Encolar Local</button>
+                    <button id="btnEnviarRelayCross" class="orbit-btn orbit-btn-success">Enviar a Puerto Hermano</button>
                 </div>
             </div>
         </div>
 
         <div class="orbit-card">
-            <div class="orbit-card-header">📦 Buffer de Mensajes (ABB)</div>
+            <div class="orbit-card-header">Buffer de Mensajes (ABB)</div>
             <div class="orbit-card-body">
                 <div style="max-height: 350px; overflow-y: auto;">
                     <table class="orbit-table">
@@ -217,7 +339,7 @@
 <div id="tab-simulacion" class="orbit-tab-content">
     <div class="orbit-grid orbit-grid-2">
         <div class="orbit-card">
-            <div class="orbit-card-header">⚡ Control de Simulación</div>
+            <div class="orbit-card-header">Control de Simulación</div>
             <div class="orbit-card-body">
                 <div class="orbit-form-row" style="margin-bottom: 12px;">
                     <div class="orbit-form-group">
@@ -225,7 +347,7 @@
                         <input type="number" id="inputTicks" class="orbit-input" min="1" value="1" />
                     </div>
                     <div>
-                        <button id="btnAvanzar" class="orbit-btn orbit-btn-primary">▶️ Avanzar</button>
+                        <button id="btnAvanzar" class="orbit-btn orbit-btn-primary">Avanzar</button>
                     </div>
                 </div>
 
@@ -253,7 +375,7 @@
         </div>
 
         <div class="orbit-card">
-            <div class="orbit-card-header">📜 Mensajes Despachados</div>
+            <div class="orbit-card-header">Mensajes Despachados</div>
             <div class="orbit-card-body">
                 <div style="max-height: 350px; overflow-y: auto;">
                     <table class="orbit-table">

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OrbitNet.Core\OrbitNet.Core.csproj" />
+    <ProjectReference Include="..\OrbitNet.Web\OrbitNet.Web.csproj" />
   </ItemGroup>
 
 </Project>

@@ -17,7 +17,7 @@
         <nav class="navbar navbar-expand-md navbar-dark orbit-navbar">
             <div class="container-fluid">
                 <a class="navbar-brand orbit-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    🛰️ OrbitNet
+                    OrbitNet
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
                     <span class="navbar-toggler-icon"></span>
@@ -31,11 +31,11 @@
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="langDropdown" role="button" data-bs-toggle="dropdown">
-                                🌐 @System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToUpper()
+                                @System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToUpper()
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
-                                <li><a class="dropdown-item" href="?culture=es">🇪🇸 Español</a></li>
-                                <li><a class="dropdown-item" href="?culture=en">🇬🇧 English</a></li>
+                                <li><a class="dropdown-item" href="?culture=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?culture=en">English</a></li>
                             </ul>
                         </li>
                     </ul>
