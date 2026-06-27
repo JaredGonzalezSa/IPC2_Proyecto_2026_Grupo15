@@ -92,7 +92,7 @@ public class UnitTest1
             </orbitas_polares>
 
             <antenas_terrestres>
-                <antena id="ANT-GTM-401">
+                <antena id="ANT-GTM-4010">
                     <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
@@ -131,7 +131,7 @@ public class UnitTest1
             </orbitas_polares>
 
             <antenas_terrestres>
-                <antena id="ANT-GTM-401">
+                <antena id="ANT-GTM-4010">
                     <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
@@ -170,7 +170,7 @@ public class UnitTest1
             </orbitas_polares>
 
             <antenas_terrestres>
-                <antena id="ANT-GTM-401">
+                <antena id="ANT-GTM-4010">
                     <nombre>Estación Central USAC</nombre>
                     <coordenadas>14.5891,-90.5514</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>
@@ -209,7 +209,7 @@ public class UnitTest1
             </orbitas_polares>
 
             <antenas_terrestres>
-                <antena id="ANT-GTM-401">
+                <antena id="ANT-GTM-4010">
                     <nombre>Antena Falla Coordenadas</nombre>
                     <coordenadas>14.5891,-90.XYZ55</coordenadas>
                     <ip_nodo>10.0.0.50</ip_nodo>

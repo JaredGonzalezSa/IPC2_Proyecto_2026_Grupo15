@@ -92,10 +92,12 @@ namespace OrbitNet.Core
             XmlNodeList? satelitesPolares = listasNodos[1];
             XmlNodeList? antenas = listasNodos[2];
 
+            HashSet<(int, int)> coordsUsadas = new HashSet<(int, int)>();
+
             // Validación Transaccional Atómica (Rechazo total si hay 1 error)
-            if (!ValidarSatelitesEcuatoriales(satelitesEcuatoriales) || 
+            if (!ValidarSatelitesEcuatoriales(satelitesEcuatoriales, coordsUsadas) || 
                 !ValidarSatelitesPolares(satelitesPolares) || 
-                !ValidarAntenas(antenas))
+                !ValidarAntenas(antenas, coordsUsadas))
             {
                 return false;
             }
@@ -323,7 +325,7 @@ namespace OrbitNet.Core
             return lista;
         }
 
-        private bool ValidarSatelitesEcuatoriales(XmlNodeList? nodos)
+        private bool ValidarSatelitesEcuatoriales(XmlNodeList? nodos, HashSet<(int, int)> coordsUsadas)
         {
             if (nodos == null) return false;
 
@@ -340,6 +342,19 @@ namespace OrbitNet.Core
                     EstablecerError("INVALID_SATELLITE_ID", $"ID de satélite ecuatorial inválido: '{id}'.");
                     return false;
                 }
+
+                int columna = 0;
+                if (id.Length >= 4)
+                {
+                    int.TryParse(id.Substring(id.Length - 4), out columna);
+                }
+
+                if (coordsUsadas.Contains((0, columna)))
+                {
+                    EstablecerError("MATRIX_COLLISION", $"Colisión detectada: ya existe un nodo en la coordenada (0, {columna}) correspondiente al satélite '{id}'.");
+                    return false;
+                }
+                coordsUsadas.Add((0, columna));
 
                 if (string.IsNullOrWhiteSpace(nombre))
                 {
@@ -391,7 +406,7 @@ namespace OrbitNet.Core
             return true;
         }
 
-        private bool ValidarAntenas(XmlNodeList? nodos)
+        private bool ValidarAntenas(XmlNodeList? nodos, HashSet<(int, int)> coordsUsadas)
         {
             if (nodos == null) return false;
 
@@ -410,6 +425,12 @@ namespace OrbitNet.Core
                     return false;
                 }
 
+                if (!RegexValidator.ValidarIdAntena(id))
+                {
+                    EstablecerError("INVALID_ANTENNA_ID", $"El ID de la antena '{id}' no cumple con el formato (Ej: ANT-GTM-4010).");
+                    return false;
+                }
+
                 if (string.IsNullOrWhiteSpace(nombre))
                 {
                     EstablecerError("INVALID_ANTENNA_NAME", $"La antena '{id}' no tiene nombre.");
@@ -420,6 +441,22 @@ namespace OrbitNet.Core
                 {
                     EstablecerError("INVALID_COORDINATES", $"Las coordenadas de la antena '{id}' son inválidas: '{coordenadas}'.");
                     return false;
+                }
+
+                string[] coordsArr = coordenadas.Split(',');
+                if (coordsArr.Length == 2 && 
+                    double.TryParse(coordsArr[0], CultureInfo.InvariantCulture, out double lat) && 
+                    double.TryParse(coordsArr[1], CultureInfo.InvariantCulture, out double lon))
+                {
+                    int fila = (int)Math.Round(lat);
+                    int col = (int)Math.Round(lon);
+
+                    if (coordsUsadas.Contains((fila, col)))
+                    {
+                        EstablecerError("MATRIX_COLLISION", $"Colisión detectada: ya existe un nodo en las coordenadas ({fila}, {col}) para la antena '{id}'.");
+                        return false;
+                    }
+                    coordsUsadas.Add((fila, col));
                 }
 
                 if (!RegexValidator.ValidarIPv4(ipNodo))

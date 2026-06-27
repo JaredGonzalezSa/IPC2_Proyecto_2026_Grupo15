@@ -124,6 +124,53 @@ public class SpaceController : ControllerBase
 
         return Ok(respuesta);
     }
+    [HttpPost("matrix/node")]
+    public IActionResult InsertarNodoMatriz([FromBody] MatrixNodeInsertRequest? request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.Id))
+        {
+            return BadRequest(new { status = "Error", message = "Datos inválidos." });
+        }
+        
+        try
+        {
+            // La inserción en la matriz asume coordenadas válidas.
+            _motor.EspacioFisico.Insertar(request.Row, request.Col, request.Id, request.Nombre, request.Ip);
+            
+            return Ok(new
+            {
+                status = "Success",
+                message = $"Nodo {request.Id} insertado correctamente en ({request.Row}, {request.Col})."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Intento de inserción con colisión en Matriz");
+            return BadRequest(new
+            {
+                status = "Error",
+                details = ex.Message
+            });
+        }
+    }
+
+    [HttpDelete("matrix/node")]
+    public IActionResult EliminarNodoMatriz([FromBody] MatrixNodeDeleteRequest? request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new { status = "Error", message = "Datos inválidos." });
+        }
+
+        _motor.EspacioFisico.Delete(request.Row, request.Col);
+        
+        return Ok(new
+        {
+            status = "Deleted",
+            message = $"Nodo en la posición ({request.Row}, {request.Col}) eliminado correctamente."
+        });
+    }
+
     [HttpPost("relay")]
     [BasicAuthorize]
     public IActionResult RecibirRelay([FromBody] RelayMessageRequest? request)
@@ -312,6 +359,27 @@ public class SpaceController : ControllerBase
                 tipo = logs[i].Tipo,
                 mensaje = logs[i].Mensaje,
                 timestamp = logs[i].Timestamp
+            };
+        }
+
+        return Ok(resultado);
+    }
+
+    [HttpGet("buffer")]
+    public IActionResult ObtenerBuffer()
+    {
+        var mensajes = _motor.BufferRelay.ObtenerMensajesOrdenados();
+
+        object[] resultado = new object[mensajes.Length];
+        for (int i = 0; i < mensajes.Length; i++)
+        {
+            resultado[i] = new
+            {
+                hex_code = mensajes[i].HexCode,
+                emisor_id = mensajes[i].EmisorId,
+                dest_ip = mensajes[i].DestIp,
+                priority = mensajes[i].Priority,
+                content = mensajes[i].Content
             };
         }
 
