@@ -318,6 +318,27 @@ public class SpaceController : ControllerBase
         return Ok(resultado);
     }
 
+    [HttpGet("buffer")]
+    public IActionResult ObtenerBuffer()
+    {
+        var mensajes = _motor.BufferRelay.ObtenerMensajesOrdenados();
+
+        object[] resultado = new object[mensajes.Length];
+        for (int i = 0; i < mensajes.Length; i++)
+        {
+            resultado[i] = new
+            {
+                hex_code = mensajes[i].HexCode,
+                emisor_id = mensajes[i].EmisorId,
+                dest_ip = mensajes[i].DestIp,
+                priority = mensajes[i].Priority,
+                content = mensajes[i].Content
+            };
+        }
+
+        return Ok(resultado);
+    }
+
     [HttpDelete("route")]
     public IActionResult LimpiarRuta()
     {
