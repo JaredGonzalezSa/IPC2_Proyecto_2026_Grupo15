@@ -35,10 +35,41 @@ namespace OrbitNet.Core
         {
             if (string.IsNullOrEmpty(coordenadas)) return false;
 
-            //Expresión regular para validar cordenadas
             string patron = @"^-?\d{1,2}\.\d{4,6},-?\d{1,3}\.\d{4,6}$";
-            
-            return Regex.IsMatch(coordenadas, patron);
+
+            if (!Regex.IsMatch(coordenadas, patron))
+            {
+                return false;
+            }
+
+            string[] partes = coordenadas.Split(',');
+
+            if (partes.Length != 2)
+            {
+                return false;
+            }
+
+                bool latitudValida = double.TryParse(
+                partes[0],
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out double latitud
+            );
+
+                bool longitudValida = double.TryParse(
+                partes[1],
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out double longitud
+            );
+
+            if (!latitudValida || !longitudValida)
+            {
+                return false;
+            }
+
+            return latitud >= -90 && latitud <= 90 &&
+            longitud >= -180 && longitud <= 180;
         }
 
         public static bool ValidarIdAntena(string id)
