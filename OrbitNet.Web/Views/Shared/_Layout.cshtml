@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Mvc.Localization
+﻿@using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
 
 <!DOCTYPE html>
@@ -28,15 +28,6 @@
                             <span class="nav-link orbit-status" id="statusIndicator">
                                 <span class="orbit-dot"></span> Desconectado
                             </span>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="langDropdown" role="button" data-bs-toggle="dropdown">
-                                @System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToUpper()
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
-                                <li><a class="dropdown-item" href="?culture=es">Español</a></li>
-                                <li><a class="dropdown-item" href="?culture=en">English</a></li>
-                            </ul>
                         </li>
                     </ul>
                 </div>
