@@ -5,6 +5,12 @@
 <!-- ============================
      TAB NAVIGATION
      ============================ -->
+
+<div class="language-selector" style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px;">
+    <button type="button" class="orbit-btn orbit-btn-secondary" onclick="cambiarIdioma('es')">ES</button>
+    <button type="button" class="orbit-btn orbit-btn-secondary" onclick="cambiarIdioma('en')">EN</button>
+</div>
+
 <div class="orbit-tabs" role="tablist">
     <button class="orbit-tab active" data-tab="tab-carga" role="tab">Carga XML</button>
     <button class="orbit-tab" data-tab="tab-satelites" role="tab">Satélites</button>
@@ -398,4 +404,5 @@
 
 @section Scripts {
     <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/i18n.js" asp-append-version="true"></script>
 }
