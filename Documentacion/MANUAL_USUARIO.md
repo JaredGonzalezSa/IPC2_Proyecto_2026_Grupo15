@@ -1,10 +1,10 @@
 # Manual de Usuario - OrbitNet
 
-## 1. Introduccion
+## 1. Introducción
 
-OrbitNet es una aplicacion web para la simulacion de una red satelital. El sistema permite cargar configuraciones XML, visualizar satelites y nodos terrestres, administrar rutas dentro de una matriz dispersa, encolar mensajes relay y avanzar una simulacion por ticks.
+OrbitNet es una aplicación web para la simulación de una red satelital. El sistema permite cargar configuraciones XML, visualizar satélites y nodos terrestres, administrar rutas dentro de una matriz dispersa, encolar mensajes relay y avanzar una simulación por ticks.
 
-Este manual esta orientado al usuario final y explica el uso normal del sistema desde la interfaz web.
+Este manual está orientado al usuario final y explica el uso normal del sistema desde la interfaz web.
 
 Pantalla principal del sistema:
 
@@ -18,10 +18,10 @@ Antes de utilizar OrbitNet, verifique lo siguiente:
 
 - Tener instalado .NET SDK 10.0.
 - Tener Graphviz instalado y disponible con el comando `dot`.
-- Contar con un archivo XML valido de configuracion.
-- Ejecutar la aplicacion web antes de abrirla en el navegador.
+- Contar con un archivo XML válido de configuración.
+- Ejecutar la aplicación web antes de abrirla en el navegador.
 
-### 2.1 Ejecucion del sistema
+### 2.1 Ejecución del sistema
 
 Para iniciar una instancia local:
 
@@ -29,13 +29,13 @@ Para iniciar una instancia local:
 dotnet run --project OrbitNet.Web --launch-profile Norte
 ```
 
-La aplicacion quedara disponible en:
+La aplicación quedará disponible en:
 
 ```text
 http://localhost:5000
 ```
 
-Si desea probar comunicacion entre puertos:
+Si desea probar comunicación entre puertos:
 
 ```powershell
 dotnet run --project OrbitNet.Web --launch-profile Norte
@@ -46,13 +46,13 @@ dotnet run --project OrbitNet.Web --launch-profile Sur
 
 ## 3. Vista General del Dashboard
 
-El sistema se organiza en cinco pestanas principales:
+El sistema se organiza en cinco pestañas principales:
 
 1. `Carga XML`
-2. `Satelites`
-3. `Espacio Fisico`
+2. `Satélites`
+3. `Espacio Físico`
 4. `Buffer / Relay`
-5. `Simulacion`
+5. `Simulación`
 
 Cada una concentra una parte distinta del flujo operativo del sistema.
 
@@ -62,31 +62,31 @@ Vista general del dashboard:
 
 ---
 
-## 4. Carga de Configuracion XML
+## 4. Carga de Configuración XML
 
-La pestana `Carga XML` permite cargar la configuracion principal del sistema.
+La pestaña `Carga XML` permite cargar la configuración principal del sistema.
 
 ### 4.1 Pasos para cargar un XML
 
-1. Ingrese a la pestana `Carga XML`.
-2. Presione el boton para seleccionar archivo.
-3. Elija un archivo `.xml` valido.
+1. Ingrese a la pestaña `Carga XML`.
+2. Presione el botón para seleccionar archivo.
+3. Elija un archivo `.xml` válido.
 4. Presione `Cargar`.
-5. Espere la confirmacion en la consola de auditoria.
+5. Espere la confirmación en la consola de auditoría.
 
 Si la carga es exitosa:
 
-- se llenara el catalogo de satelites
-- se actualizara la matriz dispersa
-- se refrescara el buffer
-- se habilitaran los datos para simulacion y relay
+- se llenará el catálogo de satélites
+- se actualizará la matriz dispersa
+- se refrescará el buffer
+- se habilitarán los datos para simulación y relay
 
 Si la carga falla:
 
-- aparecera un mensaje de error en la consola
-- la configuracion no se cargara parcialmente
+- aparecerá un mensaje de error en la consola
+- la configuración no se cargará parcialmente
 
-Pestana de carga XML antes de cargar el archivo:
+Pestaña de carga XML antes de cargar el archivo:
 
 ![Carga XML](img/manual_usuario/03-carga-xml.png)
 
@@ -94,25 +94,25 @@ Consola mostrando una carga exitosa:
 
 ![Carga XML exitosa](img/manual_usuario/04-carga-exitosa.png)
 
-Consola mostrando un error de validacion:
+Consola mostrando un error de validación:
 
 ![Carga XML con error](img/manual_usuario/05-carga-error.png)
 
 ---
 
-## 5. Consulta Rapida de Endpoints
+## 5. Consulta Rápida de Endpoints
 
-Dentro de la misma pestana `Carga XML` existe un cliente HTTP para consultar endpoints del sistema.
+Dentro de la misma pestaña `Carga XML` existe un cliente HTTP para consultar endpoints del sistema.
 
 ### 5.1 Uso del cliente REST
 
-1. Seleccione un endpoint rapido desde la lista.
+1. Seleccione un endpoint rápido desde la lista.
 2. Verifique que la URL se complete correctamente.
-3. Si el endpoint requiere autenticacion, ingrese usuario y contrasena.
+3. Si el endpoint requiere autenticación, ingrese usuario y contraseña.
 4. Presione `Consultar Endpoint`.
 5. Revise la respuesta JSON en la consola inferior.
 
-Este modulo es util para validaciones tecnicas y pruebas de integracion.
+Este módulo es útil para validaciones técnicas y pruebas de integración.
 
 Cliente REST con una consulta realizada y JSON visible:
 
@@ -120,63 +120,63 @@ Cliente REST con una consulta realizada y JSON visible:
 
 ---
 
-## 6. Gestion de Satelites
+## 6. Gestión de Satélites
 
-La pestana `Satelites` muestra el contenido del arbol AVL del sistema.
+La pestaña `Satélites` muestra el contenido del árbol AVL del sistema.
 
-### 6.1 Tabla de satelites
+### 6.1 Tabla de satélites
 
-En esta seccion el usuario puede ver:
+En esta sección el usuario puede ver:
 
-- ID del satelite
+- ID del satélite
 - nombre
-- direccion IP
+- dirección IP
 
-### 6.2 Eliminacion de satelites
+### 6.2 Eliminación de satélites
 
-Para eliminar un satelite:
+Para eliminar un satélite:
 
-1. Escriba el ID exacto del satelite.
+1. Escriba el ID exacto del satélite.
 2. Presione `Eliminar`.
-3. Verifique el mensaje de confirmacion en la consola.
+3. Verifique el mensaje de confirmación en la consola.
 
-### 6.3 Visualizacion del arbol AVL
+### 6.3 Visualización del árbol AVL
 
-La parte derecha de esta pestana muestra el SVG generado por Graphviz con la estructura actual del arbol AVL.
+La parte derecha de esta pestaña muestra el SVG generado por Graphviz con la estructura actual del árbol AVL.
 
-Tabla de satelites con datos cargados:
+Tabla de satélites con datos cargados:
 
-![Tabla de satelites](img/manual_usuario/07-tabla-satelites.png)
+![Tabla de satélites](img/manual_usuario/07-tabla-satelites.png)
 
-Grafica del arbol AVL visible:
+Gráfica del árbol AVL visible:
 
-![Arbol AVL](img/manual_usuario/08-arbol-avl.png)
+![Árbol AVL](img/manual_usuario/08-arbol-avl.png)
 
 ---
 
-## 7. Espacio Fisico
+## 7. Espacio Físico
 
-La pestana `Espacio Fisico` administra la matriz dispersa ortogonal bidireccional.
+La pestaña `Espacio Físico` administra la matriz dispersa ortogonal bidireccional.
 
-### 7.1 Insercion manual de nodos
+### 7.1 Inserción manual de nodos
 
 El usuario puede ingresar:
 
 - fila
 - columna
 - ID del nodo
-- direccion IP
+- dirección IP
 - nombre
 
 Luego presiona `Insertar` para agregar el nodo a la matriz.
 
-### 7.2 Eliminacion manual de nodos
+### 7.2 Eliminación manual de nodos
 
 Para eliminar un nodo:
 
 1. Ingrese fila y columna.
 2. Presione `Borrar`.
-3. Verifique la actualizacion del mapa y la tabla.
+3. Verifique la actualización del mapa y la tabla.
 
 ### 7.3 Trazado de rutas
 
@@ -188,24 +188,24 @@ El sistema permite seleccionar:
 Al presionar `Trazar Ruta`, se calcula una ruta dentro de la matriz y se muestra:
 
 - el detalle textual de la ruta
-- el resaltado sobre la grafica SVG
+- el resaltado sobre la gráfica SVG
 
-El boton `Limpiar` elimina la ruta activa.
+El botón `Limpiar` elimina la ruta activa.
 
-### 7.4 Mapa del espacio fisico
+### 7.4 Mapa del espacio físico
 
-La visualizacion principal de esta pestana corresponde a la matriz dispersa generada como SVG.
+La visualización principal de esta pestaña corresponde a la matriz dispersa generada como SVG.
 
-### 7.5 Catalogo de nodos activos
+### 7.5 Catálogo de nodos activos
 
 La tabla inferior muestra:
 
 - coordenadas
 - ID
 - nombre
-- direccion IP
+- dirección IP
 
-Formulario de insercion y borrado de nodos:
+Formulario de inserción y borrado de nodos:
 
 ![Formulario de matriz](img/manual_usuario/09-formulario-matriz.png)
 
@@ -221,13 +221,13 @@ Ruta trazada y resaltada en la matriz:
 
 ## 8. Buffer y Relay
 
-La pestana `Buffer / Relay` se utiliza para administrar mensajes de red.
+La pestaña `Buffer / Relay` se utiliza para administrar mensajes de red.
 
 ### 8.1 Encolar un mensaje localmente
 
 El usuario debe ingresar:
 
-- codigo hexadecimal
+- código hexadecimal
 - emisor
 - IP destino
 - prioridad
@@ -239,7 +239,7 @@ Resultado esperado:
 
 - el mensaje aparece en la tabla del buffer
 - se registra actividad en consola
-- puede trazarse la ruta automaticamente si existe un destino asociado
+- puede trazarse la ruta automáticamente si existe un destino asociado
 
 ### 8.2 Enviar mensaje a puerto hermano
 
@@ -247,7 +247,7 @@ Si existen dos instancias activas del sistema, el usuario puede presionar `Envia
 
 Esto intenta reenviar el mensaje a la otra instancia de OrbitNet.
 
-### 8.3 Visualizacion del buffer
+### 8.3 Visualización del buffer
 
 La tabla del buffer muestra:
 
@@ -257,7 +257,7 @@ La tabla del buffer muestra:
 - prioridad
 - contenido
 
-Formulario de relay completo antes del envio:
+Formulario de relay completo antes del envío:
 
 ![Formulario relay](img/manual_usuario/12-formulario-relay.png)
 
@@ -267,15 +267,15 @@ Tabla del buffer con mensajes pendientes:
 
 ---
 
-## 9. Simulacion
+## 9. Simulación
 
-La pestana `Simulacion` permite avanzar el sistema por ticks.
+La pestaña `Simulación` permite avanzar el sistema por ticks.
 
 ### 9.1 Avance por ticks
 
-1. Ingrese el numero de ticks.
+1. Ingrese el número de ticks.
 2. Presione `Avanzar`.
-3. Observe la actualizacion de:
+3. Observe la actualización de:
    - tick actual
    - mensajes despachados
    - mensajes pendientes
@@ -284,42 +284,42 @@ La pestana `Simulacion` permite avanzar el sistema por ticks.
 
 La tabla de la derecha muestra el historial de mensajes que fueron retirados del buffer y procesados.
 
-### 9.3 Resultado de la simulacion
+### 9.3 Resultado de la simulación
 
 Cada tick puede:
 
 - despachar un mensaje
-- dejar registro en la consola de auditoria
-- actualizar las metricas generales del sistema
+- dejar registro en la consola de auditoría
+- actualizar las métricas generales del sistema
 
-Panel de simulacion con metricas visibles:
+Panel de simulación con métricas visibles:
 
-![Panel de simulacion](img/manual_usuario/14-panel-simulacion.png)
+![Panel de simulación](img/manual_usuario/14-panel-simulacion.png)
 
-Tabla de mensajes despachados despues de avanzar ticks:
+Tabla de mensajes despachados después de avanzar ticks:
 
 ![Mensajes despachados](img/manual_usuario/15-mensajes-despachados.png)
 
 ---
 
-## 10. Consola de Auditoria
+## 10. Consola de Auditoría
 
-La consola de auditoria centraliza los mensajes del sistema.
+La consola de auditoría centraliza los mensajes del sistema.
 
-Aqui se reflejan eventos como:
+Aquí se reflejan eventos como:
 
 - carga XML exitosa
-- errores de validacion
+- errores de validación
 - inserciones y eliminaciones
 - trazado de rutas
-- simulacion por ticks
-- advertencias de buffer vacio
+- simulación por ticks
+- advertencias de buffer vacío
 
-Esta seccion debe revisarse siempre para confirmar el resultado de una accion.
+Esta sección debe revisarse siempre para confirmar el resultado de una acción.
 
-Consola de auditoria con varios eventos registrados:
+Consola de auditoría con varios eventos registrados:
 
-![Consola de auditoria](img/manual_usuario/16-consola-auditoria.png)
+![Consola de auditoría](img/manual_usuario/16-consola-auditoria.png)
 
 ---
 
@@ -331,38 +331,38 @@ Posibles causas:
 
 - archivo mal formado
 - estructura XML incorrecta
-- IDs invalidos
-- IPs invalidas
-- coordenadas invalidas
+- IDs inválidos
+- IPs inválidas
+- coordenadas inválidas
 
-### 11.2 No aparecen las graficas
+### 11.2 No aparecen las gráficas
 
 Posibles causas:
 
-- Graphviz no esta instalado
-- el comando `dot` no esta disponible en el sistema
-- no se ha cargado un XML todavia
+- Graphviz no está instalado
+- el comando `dot` no está disponible en el sistema
+- no se ha cargado un XML todavía
 
 ### 11.3 No se encuentra ruta
 
 Posibles causas:
 
 - origen o destino inexistentes
-- nodos no conectados logicamente en la matriz
+- nodos no conectados lógicamente en la matriz
 
 ### 11.4 El relay cross-port falla
 
 Posibles causas:
 
 - solo hay una instancia corriendo
-- el puerto hermano no esta disponible
+- el puerto hermano no está disponible
 - credenciales incorrectas
 
 ---
 
 ## 12. Cierre
 
-OrbitNet reune en una sola interfaz la carga de configuracion, la visualizacion de estructuras, el enrutamiento y la simulacion de mensajes. Para un uso correcto del sistema, se recomienda revisar siempre la consola de auditoria despues de cada operacion importante.
+OrbitNet reúne en una sola interfaz la carga de configuración, la visualización de estructuras, el enrutamiento y la simulación de mensajes. Para un uso correcto del sistema, se recomienda revisar siempre la consola de auditoría después de cada operación importante.
 
 ---
 
@@ -370,7 +370,7 @@ OrbitNet reune en una sola interfaz la carga de configuracion, la visualizacion 
 
 | Integrante | Contacto |
 | :--- | :--- |
-| **Carlos Alfonso Jared Gonzalez Sagastume** | @JaredGonzalezSa |
-| **Edgar Daniel Cabrera Arevalo** | @danielrepositorio |
-| **Marco David Merida Velasquez** | @mrquinho22 |
-| **Ashley Alexandra Lopez Solval** | @Asheleey |
+| **Carlos Alfonso Jared González Sagastume** | @JaredGonzalezSa |
+| **Edgar Daniel Cabrera Arévalo** | @danielrepositorio |
+| **Marco David Mérida Velásquez** | @mrquinho22 |
+| **Ashley Alexandra López Solval** | @Asheleey |
