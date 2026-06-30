@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Simulador Espacial";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0">Simulador Espacial</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">
+                        Esta vista prepara la fase de simulación. Por ahora consulta los endpoints GET
+                        y escribe los datos recibidos en la consola del navegador.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const satellitesResponse = await fetch("/api/v1/space/satellites");
+                const satellitesData = await satellitesResponse.json();
+                console.log("Satélites ordenados:", satellitesData);
+
+                const mapResponse = await fetch("/api/v1/space/map");
+                const mapData = await mapResponse.json();
+                console.log("Nodos espaciales:", mapData);
+            } catch (error) {
+                console.error("Error al consultar los endpoints de simulación:", error);
+            }
+        });
+    </script>
+}
